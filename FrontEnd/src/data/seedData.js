@@ -1,4 +1,4 @@
-const SEED_DATA = {
+export const SEED_DATA = {
     users: [
         {
             id: 'usr_buyer_1',
@@ -78,7 +78,8 @@ const SEED_DATA = {
                 }
             ],
             dateAdded: '2026-08-10',
-            views: 45
+            views: 45,
+            stock: 1
         },
         {
             id: 'prod_102',
@@ -110,7 +111,8 @@ const SEED_DATA = {
                 }
             ],
             dateAdded: '2026-08-12',
-            views: 62
+            views: 62,
+            stock: 1
         },
         {
             id: 'prod_103',
@@ -135,7 +137,8 @@ const SEED_DATA = {
             ],
             offers: [],
             dateAdded: '2026-08-13',
-            views: 120
+            views: 120,
+            stock: 1
         },
         {
             id: 'prod_104',
@@ -167,7 +170,8 @@ const SEED_DATA = {
                 }
             ],
             dateAdded: '2026-08-14',
-            views: 38
+            views: 38,
+            stock: 1
         },
         {
             id: 'prod_105',
@@ -199,7 +203,8 @@ const SEED_DATA = {
                 }
             ],
             dateAdded: '2026-08-15',
-            views: 29
+            views: 29,
+            stock: 1
         },
         {
             id: 'prod_106',
@@ -221,7 +226,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-15',
-            views: 85
+            views: 85,
+            stock: 1
         },
         {
             id: 'prod_107',
@@ -244,7 +250,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-16',
-            views: 41
+            views: 41,
+            stock: 1
         },
         {
             id: 'prod_108',
@@ -266,9 +273,9 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-16',
-            views: 33
+            views: 33,
+            stock: 1
         },
-
         {
             id: 'prod_110',
             name: 'Fastrack Waterproof College Laptop Backpack',
@@ -289,7 +296,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-17',
-            views: 50
+            views: 50,
+            stock: 1
         },
         {
             id: 'prod_111',
@@ -312,7 +320,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-17',
-            views: 110
+            views: 110,
+            stock: 1
         },
         {
             id: 'prod_112',
@@ -334,7 +343,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-17',
-            views: 40
+            views: 40,
+            stock: 1
         },
         {
             id: 'prod_113',
@@ -356,7 +366,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-18',
-            views: 85
+            views: 85,
+            stock: 1
         },
         {
             id: 'prod_114',
@@ -378,7 +389,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-19',
-            views: 62
+            views: 62,
+            stock: 1
         },
         {
             id: 'prod_115',
@@ -400,7 +412,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-20',
-            views: 48
+            views: 48,
+            stock: 1
         },
         {
             id: 'prod_116',
@@ -422,7 +435,8 @@ const SEED_DATA = {
             bids: [],
             offers: [],
             dateAdded: '2026-08-21',
-            views: 29
+            views: 29,
+            stock: 1
         },
         {
             id: 'prod_117',
@@ -725,7 +739,7 @@ const SEED_DATA = {
             stock: 1
         }
     ],
-    
+
     donations: [
         {
             id: 'don_101',
@@ -960,12 +974,67 @@ const SEED_DATA = {
     ],
 
     wishlist: ['prod_104'],
-    cart: [
-        { productId: 'prod_102', quantity: 1 }
+    cart: [{ productId: 'prod_102', quantity: 1 }],
+
+    reviews: [
+        {
+            author: 'Rahul Sharma',
+            role: 'BTech CSE 3rd Year',
+            rating: 5,
+            category: 'offers',
+            item: 'Boat Rockerz 450 Over-Ear Headphones',
+            comment: 'Used the price offer feature to negotiate from ₹750 down to ₹600. Priya accepted within 15 minutes, and we met at Girls Hostel reception for pickup. Super smooth!',
+            date: '2026-10-21'
+        },
+        {
+            author: 'Aman Verma',
+            role: 'BTech ECE 3rd Year',
+            rating: 5,
+            category: 'marketplace',
+            item: 'Casio FX-991EX ClassWiz',
+            comment: 'Sold my scientific calculator to a 1st year fresher in less than 24 hours. No shipping hassle, just cash on campus handover.',
+            date: '2026-10-18'
+        },
+        {
+            author: 'Priya Patel',
+            role: 'BTech Mech 3rd Year',
+            rating: 5,
+            category: 'services',
+            item: 'Dual-Boot Ubuntu Setup by Karan',
+            comment: 'Karan helped me install Ubuntu and dual-boot my laptop. Very professional, fast, and patient with all my terminal questions!',
+            date: '2026-10-19'
+        },
+        {
+            author: 'Divya Sharma',
+            role: 'Design Lead',
+            rating: 5,
+            category: 'offers',
+            item: 'Casio Scientific Calculator Bargain',
+            comment: 'The buyer offers dashboard is so convenient! As a seller I can immediately see the proposed price and hit Accept or Reject in one tap.',
+            date: '2026-10-22'
+        },
+        {
+            author: 'Sahil Kapoor',
+            role: 'BTech Civil 2nd Year',
+            rating: 5,
+            category: 'tuck',
+            item: 'A4 Spiral Notebook Set x 3',
+            comment: 'Ordered via WhatsApp Tuck Shop link right from my hostel bed during exam prep. Got practical sheets delivered in under 2 hours.',
+            date: '2026-10-20'
+        },
+        {
+            author: 'Neha Mehra',
+            role: 'BTech CSE 4th Year',
+            rating: 4,
+            category: 'marketplace',
+            item: 'Engineering Graphics Drafter Tool Kit',
+            comment: 'Bought complete drawing kit at half the market price. In great condition and verified by student hostel coordinator.',
+            date: '2026-10-15'
+        }
     ]
 };
 
-function initDatabase(forceReset = false) {
+export function initDatabase(forceReset = false) {
     if (forceReset || !localStorage.getItem('cm_initialized')) {
         localStorage.setItem('cm_users', JSON.stringify(SEED_DATA.users));
         localStorage.setItem('cm_products', JSON.stringify(SEED_DATA.products));
@@ -977,154 +1046,41 @@ function initDatabase(forceReset = false) {
         localStorage.setItem('cm_wishlist', JSON.stringify(SEED_DATA.wishlist));
         localStorage.setItem('cm_cart', JSON.stringify(SEED_DATA.cart));
         localStorage.setItem('cm_donations', JSON.stringify(SEED_DATA.donations));
+        localStorage.setItem('cm_user_reviews', JSON.stringify(SEED_DATA.reviews));
         localStorage.setItem('cm_initialized', 'true');
-    } else {
-        try {
-            let currentProducts = JSON.parse(localStorage.getItem('cm_products')) || [];
-            
-            const initialLen = currentProducts.length;
-            currentProducts = currentProducts.filter(p => p.id !== 'prod_109');
-            let updated = (currentProducts.length !== initialLen);
+        return;
+    }
 
-            const currentIds = currentProducts.map(p => p.id);
-            SEED_DATA.products.forEach(p => {
-                if (!currentIds.includes(p.id)) {
-                    currentProducts.push(p);
-                    updated = true;
-                }
-            });
-            
-            currentProducts.forEach(p => {
-                if (typeof p.stock === 'undefined' || p.stock === 1) {
-                    p.stock = Math.floor(Math.random() * 8) + 1;
-                    updated = true;
-                }
-            });
+    try {
+        let currentProducts = JSON.parse(localStorage.getItem('cm_products')) || [];
+        const initialLen = currentProducts.length;
+        currentProducts = currentProducts.filter((p) => p.id !== 'prod_109');
+        let updated = currentProducts.length !== initialLen;
 
-            const hasExistingOffers = currentProducts.some(p => p.offers && p.offers.length > 0);
-            if (!hasExistingOffers) {
-                const p101 = currentProducts.find(p => p.id === 'prod_101');
-                if (p101) {
-                    p101.offers = [{
-                        offerId: 'off_seed_1',
-                        buyerId: 'usr_buyer_1',
-                        buyerName: 'Rahul Sharma',
-                        buyerPhone: '9876543210',
-                        amount: 700,
-                        status: 'Pending',
-                        date: '2026-10-22'
-                    }];
-                    updated = true;
-                }
-                const p104 = currentProducts.find(p => p.id === 'prod_104');
-                if (p104) {
-                    p104.offers = [{
-                        offerId: 'off_seed_2',
-                        buyerId: 'usr_buyer_1',
-                        buyerName: 'Rahul Sharma',
-                        buyerPhone: '9876543210',
-                        amount: 600,
-                        status: 'Accepted',
-                        date: '2026-10-21'
-                    }];
-                    updated = true;
-                }
-                const p102 = currentProducts.find(p => p.id === 'prod_102');
-                if (p102) {
-                    p102.offers = [{
-                        offerId: 'off_seed_3',
-                        buyerId: 'usr_buyer_1',
-                        buyerName: 'Rahul Sharma',
-                        buyerPhone: '9876543210',
-                        amount: 380,
-                        status: 'Pending',
-                        date: '2026-10-23'
-                    }];
-                    updated = true;
-                }
-                const p105 = currentProducts.find(p => p.id === 'prod_105');
-                if (p105) {
-                    p105.offers = [{
-                        offerId: 'off_seed_4',
-                        buyerId: 'usr_buyer_1',
-                        buyerName: 'Rahul Sharma',
-                        buyerPhone: '9876543210',
-                        amount: 450,
-                        status: 'Rejected',
-                        date: '2026-10-20'
-                    }];
-                    updated = true;
-                }
+        const currentIds = currentProducts.map((p) => p.id);
+        SEED_DATA.products.forEach((p) => {
+            if (!currentIds.includes(p.id)) {
+                currentProducts.push(p);
+                updated = true;
             }
+        });
 
-            if (updated) {
-                localStorage.setItem('cm_products', JSON.stringify(currentProducts));
+        currentProducts.forEach((p) => {
+            if (typeof p.stock === 'undefined') {
+                p.stock = 1;
+                updated = true;
             }
-            
-            let currentDonations = JSON.parse(localStorage.getItem('cm_donations'));
-            if (!currentDonations || currentDonations.length === 0) {
-                localStorage.setItem('cm_donations', JSON.stringify(SEED_DATA.donations));
-            } else {
-                const currentDonIds = currentDonations.map(d => d.id);
-                let donUpdated = false;
-                SEED_DATA.donations.forEach(d => {
-                    if (!currentDonIds.includes(d.id)) {
-                        currentDonations.push(d);
-                        donUpdated = true;
-                    }
-                });
-                if (donUpdated) {
-                    localStorage.setItem('cm_donations', JSON.stringify(currentDonations));
-                }
-            }
-            
-            let currentProviders = JSON.parse(localStorage.getItem('cm_service_providers')) || [];
-            const karan = currentProviders.find(p => p.id === 'srv_prov_1');
-            if (karan && !karan.reviews) {
-                karan.reviews = [
-                    { reviewerName: 'Rahul Sharma', rating: 5, comment: 'Karan helped me install Ubuntu and dual-boot my laptop. Very professional and fast!', date: '2026-08-18' },
-                    { reviewerName: 'Aman Verma', rating: 4, comment: 'Great help with Python project. Understood the requirements clearly.', date: '2026-08-20' },
-                    { reviewerName: 'Priya Patel', rating: 5, comment: 'Saved me right before my lab exam! Excellent debugging skills.', date: '2026-08-22' }
-                ];
-                localStorage.setItem('cm_service_providers', JSON.stringify(currentProviders));
-            }
-            
-            let forceUpdate = false;
-            currentProducts.forEach(p => {
-                if (p.id === 'prod_128' && p.image !== 'assets/images/products/prod_balloons_new.jpg') {
-                    p.image = 'assets/images/products/prod_balloons_new.jpg';
-                    forceUpdate = true;
-                }
-                if (p.id === 'prod_129' && p.image !== 'assets/images/products/prod_props_new.jpg') {
-                    p.image = 'assets/images/products/prod_props_new.jpg';
-                    forceUpdate = true;
-                }
-            });
-            if (forceUpdate) localStorage.setItem('cm_products', JSON.stringify(currentProducts));
-            
-            let donUpdate = false;
-            if (currentDonations && currentDonations.length > 0) {
-                currentDonations.forEach(d => {
-                    if (d.id === 'don_101') {
-                        d.image = 'assets/images/products/unsplash_2a947a63bf0ac0f1a48d91a39816b8cf.jpg'; donUpdate = true;
-                    }
-                    if (d.id === 'don_102') {
-                        d.image = 'assets/images/products/unsplash_a26afdbeb7d3d73a8bd6d237b34ae67f.jpg'; donUpdate = true;
-                    }
-                    if (d.id === 'don_103') {
-                        d.image = 'assets/images/products/unsplash_textbook.jpg'; donUpdate = true;
-                    }
-                    if (d.id === 'don_104') {
-                        d.image = 'assets/images/products/unsplash_designer.jpg'; donUpdate = true;
-                    }
-                });
-                if (donUpdate) localStorage.setItem('cm_donations', JSON.stringify(currentDonations));
-            }
+        });
 
-        } catch (e) {
-            console.error('Database migration failed:', e);
+        if (updated) {
+            localStorage.setItem('cm_products', JSON.stringify(currentProducts));
         }
+
+        if (!localStorage.getItem('cm_user_reviews')) {
+            localStorage.setItem('cm_user_reviews', JSON.stringify(SEED_DATA.reviews));
+        }
+    } catch (e) {
+        console.error('Database initialization check failed:', e);
     }
 }
 
-initDatabase(false);
