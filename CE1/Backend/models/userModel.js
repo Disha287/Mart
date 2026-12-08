@@ -1,5 +1,9 @@
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 const { users: initialSeedUsers } = require('../config/seedData');
+
+const LOCAL_USERS_STORE_PATH = path.join(__dirname, '..', 'tmp', 'users.store');
 
 const preparedSeedUsers = initialSeedUsers.map(u => ({
     ...u,
@@ -9,6 +13,42 @@ const preparedSeedUsers = initialSeedUsers.map(u => ({
     welcomeEmailSent: true,
     welcomeEmailSentAt: new Date()
 }));
+
+function loadLocalUsersStore() {
+    try {
+        if (!fs.existsSync(LOCAL_USERS_STORE_PATH)) {
+            return [...preparedSeedUsers];
+        }
+        const raw = fs.readFileSync(LOCAL_USERS_STORE_PATH, 'utf8');
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+            return [...preparedSeedUsers];
+        }
+        const byEmail = new Map(parsed.map(u => [String(u.email || '').toLowerCase(), u]));
+        for (const seedUser of preparedSeedUsers) {
+            const key = seedUser.email.toLowerCase();
+            if (!byEmail.has(key)) {
+                byEmail.set(key, seedUser);
+            }
+        }
+        return Array.from(byEmail.values());
+    } catch (err) {
+        console.warn('[UserModel] Could not read local users store, falling back to seed users:', err.message);
+        return [...preparedSeedUsers];
+    }
+}
+
+function saveLocalUsersStore(usersList) {
+    try {
+        const dir = path.dirname(LOCAL_USERS_STORE_PATH);
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+        fs.writeFileSync(LOCAL_USERS_STORE_PATH, JSON.stringify(usersList, null, 2), 'utf8');
+    } catch (err) {
+        console.warn('[UserModel] Could not persist local users store:', err.message);
+    }
+}
 
 const userSchema = new mongoose.Schema({
     id: { type: String, required: true, unique: true, index: true },
@@ -33,8 +73,12 @@ const User = mongoose.models.User || mongoose.model('User', userSchema);
 
 class UserModel {
     constructor() {
-        this.collection = [...preparedSeedUsers];
+        this.collection = loadLocalUsersStore();
         this.isSeeded = false;
+    }
+
+    refreshLocalStore() {
+        this.collection = loadLocalUsersStore();
     }
 
     async ensureSeeded() {
@@ -61,6 +105,7 @@ class UserModel {
             return await User.find(query).lean();
         }
 
+        this.refreshLocalStore();
         let results = [...this.collection];
         if (filters.role) results = results.filter(u => u.role === filters.role);
         if (filters.isVerified !== undefined) results = results.filter(u => u.isVerified === filters.isVerified);
@@ -73,6 +118,7 @@ class UserModel {
         if (mongoose.connection.readyState === 1) {
             return await User.findOne({ id }).lean();
         }
+        this.refreshLocalStore();
         return this.collection.find(u => u.id === id) || null;
     }
 
@@ -84,6 +130,7 @@ class UserModel {
         if (mongoose.connection.readyState === 1) {
             return await User.findOne({ email: cleanEmail }).lean();
         }
+        this.refreshLocalStore();
         return this.collection.find(u => u.email.toLowerCase() === cleanEmail) || null;
     }
 
@@ -127,7 +174,9 @@ class UserModel {
             return created.toObject();
         }
 
+        this.refreshLocalStore();
         this.collection.push(newUserObj);
+        saveLocalUsersStore(this.collection);
         return { ...newUserObj };
     }
 
@@ -140,9 +189,11 @@ class UserModel {
             ).lean();
         }
 
+        this.refreshLocalStore();
         const index = this.collection.findIndex(u => u.id === id);
         if (index === -1) return null;
         this.collection[index] = { ...this.collection[index], ...updates };
+        saveLocalUsersStore(this.collection);
         return this.collection[index];
     }
 
@@ -158,9 +209,11 @@ class UserModel {
             ).lean();
         }
 
+        this.refreshLocalStore();
         const index = this.collection.findIndex(u => u.email.toLowerCase() === cleanEmail);
         if (index === -1) return null;
         this.collection[index] = { ...this.collection[index], ...updates };
+        saveLocalUsersStore(this.collection);
         return this.collection[index];
     }
 
@@ -169,9 +222,11 @@ class UserModel {
             return await User.findOneAndDelete({ id }).lean();
         }
 
+        this.refreshLocalStore();
         const index = this.collection.findIndex(u => u.id === id);
         if (index === -1) return null;
         const deleted = this.collection.splice(index, 1)[0];
+        saveLocalUsersStore(this.collection);
         return deleted;
     }
 }
