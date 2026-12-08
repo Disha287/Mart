@@ -1,5 +1,33 @@
 # 🎓 CampusMart
 
+## 📁 Repository Structure
+
+| Folder | Description | Tech Stack |
+| :--- | :--- | :--- |
+| **`CE1/`** | **First Continuous Evaluation Project** — Original vanilla HTML, CSS, JavaScript frontend (`CE1/FrontEnd/`) and backend API (`CE1/Backend/`) | HTML5, CSS3, Vanilla JS, Node.js, Express |
+| **`CE2/`** | **Backend Project (MVC Architecture)** — Complete Express REST API with MVC folders (`config/`, `controllers/`, `middleware/`, `models/`, `routes/`, `services/`, `tests/`, `utils/`) and all API endpoints | Node.js, Express, MongoDB/Mongoose, JWT |
+| **`FE/`** | **React Frontend Project** — Full React + React Router conversion of the `CE1` vanilla JS project using Vite | React 19, React Router 7, Vite 8 |
+
+### 🚀 Running the Projects
+
+#### 1. Backend (`CE2/`)
+```bash
+cd CE2
+npm install
+npm run dev       # Starts API server on http://localhost:5000
+npm test          # Runs backend unit & auth integration tests
+```
+
+#### 2. React Frontend (`FE/`)
+```bash
+cd FE
+npm install
+npm run dev       # Starts React dev server on http://localhost:5173 (proxies /api to :5000)
+npm run build     # Builds production bundle into FE/dist
+```
+
+---
+
 ### Student User Guide
 
 > **Your Campus. Your Marketplace.**
