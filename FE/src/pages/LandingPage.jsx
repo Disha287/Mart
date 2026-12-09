@@ -115,19 +115,54 @@ const FAQS = [
     }
 ];
 
-function SplitWords({ text, className = '', ...rest }) {
-    const words = text.trim().split(/\s+/);
+function SplitWords({ as: Tag = 'span', text, lines, className = '', ...rest }) {
+    let wordIdx = 0;
+
+    if (Array.isArray(lines)) {
+        return (
+            <Tag className={`split-words ${className}`.trim()} {...rest}>
+                {lines.map((line, lineIdx) => {
+                    const lineText = typeof line === 'string' ? line : line.text;
+                    const suffix = typeof line === 'object' && line ? line.suffix : null;
+                    const words = lineText.trim().split(/\s+/).filter(Boolean);
+                    return (
+                        <React.Fragment key={lineIdx}>
+                            {words.map((w, idx) => {
+                                const curIdx = wordIdx++;
+                                const isLastWordOfLine = idx === words.length - 1;
+                                return (
+                                    <React.Fragment key={`${lineIdx}-${idx}`}>
+                                        <span className="word-span" style={{ '--w-idx': curIdx }}>
+                                            {w}
+                                            {isLastWordOfLine ? suffix : null}
+                                        </span>
+                                        {!isLastWordOfLine ? ' ' : ''}
+                                    </React.Fragment>
+                                );
+                            })}
+                            {lineIdx < lines.length - 1 ? <br /> : null}
+                        </React.Fragment>
+                    );
+                })}
+            </Tag>
+        );
+    }
+
+    const words = (text || '').trim().split(/\s+/).filter(Boolean);
     return (
-        <span className={`split-words ${className}`.trim()} {...rest}>
-            {words.map((w, idx) => (
-                <React.Fragment key={idx}>
-                    <span className="word-span" style={{ '--w-idx': idx }}>
-                        {w}
-                    </span>
-                    {idx < words.length - 1 ? ' ' : ''}
-                </React.Fragment>
-            ))}
-        </span>
+        <Tag className={`split-words ${className}`.trim()} {...rest}>
+            {words.map((w, idx) => {
+                const curIdx = wordIdx++;
+                return (
+                    <React.Fragment key={idx}>
+                        <span className="word-span" style={{ '--w-idx': curIdx }}>
+                            {w}
+                        </span>
+                        {idx < words.length - 1 ? ' ' : ''}
+                    </React.Fragment>
+                );
+            })}
+        </Tag>
     );
 }
 
@@ -170,23 +205,61 @@ export default function LandingPage() {
     }, [localProducts]);
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('revealed');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-        );
+        let observer = null;
 
-        document.querySelectorAll('[data-rev], .hero-viewport, .split-words').forEach((el) => {
-            observer.observe(el);
-        });
+        const verifyPosterLockup = () => {
+            document.querySelectorAll('.poster-line').forEach((line) => {
+                const chars =
+                    parseInt(line.getAttribute('data-chars'), 10) ||
+                    line.innerText.replace(/\s+/g, '').length ||
+                    10;
+                line.style.setProperty('--chars', chars);
+                line.style.fontSize = '';
+                if (line.scrollWidth > line.clientWidth && line.clientWidth > 0) {
+                    const ratio = line.clientWidth / line.scrollWidth;
+                    line.style.fontSize = `calc(min(14vw, calc(92vw / (${chars} * 0.44))) * ${ratio.toFixed(2)})`;
+                }
+            });
+        };
 
-        return () => observer.disconnect();
+        const setupObserver = () => {
+            if (observer) observer.disconnect();
+            observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('revealed');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+            );
+
+            document.querySelectorAll('[data-rev], .hero-viewport, .split-words').forEach((el) => {
+                if (!el.classList.contains('revealed')) {
+                    observer.observe(el);
+                }
+            });
+        };
+
+        const editorialLink = document.getElementById('cm-editorial-css');
+        const initAfterCss = () => {
+            verifyPosterLockup();
+            setupObserver();
+        };
+
+        if (!editorialLink || editorialLink.sheet) {
+            initAfterCss();
+        }
+
+        window.addEventListener('cm:editorial-ready', initAfterCss);
+        window.addEventListener('resize', verifyPosterLockup, { passive: true });
+        return () => {
+            if (observer) observer.disconnect();
+            window.removeEventListener('cm:editorial-ready', initAfterCss);
+            window.removeEventListener('resize', verifyPosterLockup);
+        };
     }, [feedProducts]);
 
     useEffect(() => {
@@ -515,9 +588,13 @@ export default function LandingPage() {
                         </div>
 
                         <div className="hero-subrow">
-                            <p className="hero-copy split-words" data-rev="" style={{ '--d': '100ms' }}>
-                                A university catalogue and peer exchange. Discover study essentials, tools, and dorm gear circulated across campus.
-                            </p>
+                            <SplitWords
+                                as="p"
+                                text="A university catalogue and peer exchange. Discover study essentials, tools, and dorm gear circulated across campus."
+                                className="hero-copy"
+                                data-rev=""
+                                style={{ '--d': '100ms' }}
+                            />
                             <div className="hero-ctas">
                                 <a href="#stage-rail" className="btn-editorial btn-editorial-primary" data-rev="" style={{ '--d': '150ms' }}>
                                     EXPLORE THE MARKET // ↓
@@ -550,9 +627,13 @@ export default function LandingPage() {
                             </h2>
                         </div>
 
-                        <p className="manifesto-subtext split-words" data-rev="" style={{ '--d': '80ms' }}>
-                            From semester textbooks to dorm appliances, Campus Mart gives useful things a second life within the student community.
-                        </p>
+                        <SplitWords
+                            as="p"
+                            text="From semester textbooks to dorm appliances, Campus Mart gives useful things a second life within the student community."
+                            className="manifesto-subtext"
+                            data-rev=""
+                            style={{ '--d': '80ms' }}
+                        />
 
                         <div className="manifesto-principles">
                             <div className="principle-item" data-rev="" style={{ '--d': '120ms' }}>
@@ -586,9 +667,7 @@ export default function LandingPage() {
                     <header className="rail-header">
                         <div>
                             <span className="tag-label font-mono" data-rev="" style={{ '--d': '40ms' }}>CURATED INVENTORY</span>
-                            <h2 className="rail-title font-display split-words" data-rev="" style={{ '--d': '80ms' }}>
-                                THE CAMPUS EDIT
-                            </h2>
+                            <SplitWords as="h2" text="THE CAMPUS EDIT" className="rail-title font-display" data-rev="" style={{ '--d': '80ms' }} />
                         </div>
                         <div className="font-mono" style={{ fontSize: '10.5px', letterSpacing: '0.18em', color: 'var(--ink-muted)', textAlign: 'right', '--d': '120ms' }} data-rev="">
                             OBJECTS FOR EVERYDAY STUDENT LIFE<br />
@@ -648,14 +727,24 @@ export default function LandingPage() {
                             <span className="tag-label tag-label-dark font-mono" data-rev="" style={{ '--d': '40ms' }}>
                                 FROM STUDENT TO STUDENT
                             </span>
-                            <h2 className="artifact-headline font-display split-words" data-rev="" style={{ '--d': '80ms' }}>
-                                GIVE GOOD<br />
-                                THINGS<br />
-                                A NEXT LIFE<span className="accent-dot">.</span>
-                            </h2>
-                            <p className="artifact-copy split-words" data-rev="" style={{ '--d': '120ms' }}>
-                                Your unused essentials could be someone else&apos;s perfect find. Circulate your items with verified student provenance and direct dorm handoff.
-                            </p>
+                            <SplitWords
+                                as="h2"
+                                className="artifact-headline font-display"
+                                data-rev=""
+                                style={{ '--d': '80ms' }}
+                                lines={[
+                                    'GIVE GOOD',
+                                    'THINGS',
+                                    { text: 'A NEXT LIFE', suffix: <span className="accent-dot">.</span> }
+                                ]}
+                            />
+                            <SplitWords
+                                as="p"
+                                text="Your unused essentials could be someone else's perfect find. Circulate your items with verified student provenance and direct dorm handoff."
+                                className="artifact-copy"
+                                data-rev=""
+                                style={{ '--d': '120ms' }}
+                            />
                             <div>
                                 <Link to="/create-listing" className="btn-editorial btn-editorial-primary" data-rev="" style={{ '--d': '160ms' }}>
                                     SELL SOMETHING // +
@@ -730,10 +819,16 @@ export default function LandingPage() {
                             CYCLE OF COMMERCE
                         </span>
 
-                        <h2 className="seasons-headline font-display split-words" data-rev="" style={{ '--d': '80ms' }}>
-                            EVERY SEMESTER.<br />
-                            NEW DISCOVERIES<span className="accent-mark">.</span>
-                        </h2>
+                        <SplitWords
+                            as="h2"
+                            className="seasons-headline font-display"
+                            data-rev=""
+                            style={{ '--d': '80ms' }}
+                            lines={[
+                                'EVERY SEMESTER.',
+                                { text: 'NEW DISCOVERIES', suffix: <span className="accent-mark">.</span> }
+                            ]}
+                        />
 
                         <div className="seasons-chapters-grid">
                             <article className="season-chapter chapter-active" data-rev="" style={{ '--d': '120ms' }}>
@@ -787,7 +882,7 @@ export default function LandingPage() {
                 <div className="section-head">
                     <div>
                         <span className="tag-label font-mono" data-rev="" style={{ '--d': '40ms' }}>EXPLORE INVENTORY</span>
-                        <h2 className="section-title split-words" data-rev="" style={{ '--d': '80ms' }}>SHOP BY CATEGORY</h2>
+                        <SplitWords as="h2" text="SHOP BY CATEGORY" className="section-title" data-rev="" style={{ '--d': '80ms' }} />
                     </div>
                     <Link
                         to="/marketplace"
@@ -825,7 +920,7 @@ export default function LandingPage() {
                 <div className="section-head">
                     <div>
                         <span className="tag-label font-mono" data-rev="" style={{ '--d': '40ms' }}>REAL-TIME FEED</span>
-                        <h2 className="section-title split-words" data-rev="" style={{ '--d': '80ms' }}>FRESH ON CAMPUS</h2>
+                        <SplitWords as="h2" text="FRESH ON CAMPUS" className="section-title" data-rev="" style={{ '--d': '80ms' }} />
                     </div>
                     <div className="font-mono" style={{ fontSize: '10.5px', letterSpacing: '0.18em', color: 'var(--ink-muted)', '--d': '120ms' }} data-rev="">
                         PEER EXCHANGE LISTINGS
@@ -899,7 +994,7 @@ export default function LandingPage() {
                 <div className="section-head">
                     <div>
                         <span className="tag-label font-mono" data-rev="" style={{ '--d': '40ms' }}>CAMPUS GUIDE</span>
-                        <h2 className="section-title split-words" data-rev="" style={{ '--d': '80ms' }}>FREQUENTLY ASKED</h2>
+                        <SplitWords as="h2" text="FREQUENTLY ASKED" className="section-title" data-rev="" style={{ '--d': '80ms' }} />
                     </div>
                     <div className="font-mono" style={{ fontSize: '10.5px', letterSpacing: '0.18em', color: 'var(--ink-muted)', '--d': '120ms' }} data-rev="">
                         ANSWERS TO COMMON QUESTIONS

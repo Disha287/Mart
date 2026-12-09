@@ -87,9 +87,7 @@ export function validatePasswordRequirements(password) {
 }
 
 export const AUTH_API_BASE =
-    typeof window !== 'undefined' && window.location.origin.includes('localhost')
-        ? window.location.port === '5000'
-            ? '/api/auth'
-            : 'http://localhost:5000/api/auth'
+    typeof window !== 'undefined' && window.location.port === '4173'
+        ? 'http://localhost:5000/api/auth'
         : '/api/auth';
 

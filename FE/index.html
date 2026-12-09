@@ -12,6 +12,21 @@
     <link id="cm-responsive-css" rel="stylesheet" href="/css/responsive.css" />
     <link id="cm-animations-css" rel="stylesheet" href="/css/animations.css" />
     <link id="cm-editorial-css" rel="stylesheet" href="/css/editorial.css" disabled />
+    <script>
+        (function () {
+            var p = window.location.pathname;
+            var isLanding = p === '/' || p === '/index.html';
+            var isBuyer = p === '/buyer-dashboard';
+            var editorial = document.getElementById('cm-editorial-css');
+            var style = document.getElementById('cm-style-css');
+            var resp = document.getElementById('cm-responsive-css');
+            var anim = document.getElementById('cm-animations-css');
+            if (editorial) editorial.disabled = !(isLanding || isBuyer);
+            if (style) style.disabled = isLanding;
+            if (resp) resp.disabled = isLanding || isBuyer;
+            if (anim) anim.disabled = isLanding || isBuyer;
+        })();
+    </script>
 </head>
 <body>
     <div id="root"></div>

@@ -18,6 +18,7 @@ export default function LoginPage() {
     const [otpInput, setOtpInput] = useState('');
     const [otpLoading, setOtpLoading] = useState(false);
     const [cooldown, setCooldown] = useState(0);
+    const [formError, setFormError] = useState('');
 
     const otpInputRef = useRef(null);
 
@@ -37,12 +38,15 @@ export default function LoginPage() {
 
     const handleLoginSubmit = async (e) => {
         e.preventDefault();
+        setFormError('');
         const identifier = email.trim();
         if (!identifier) {
+            setFormError('Please enter your campus email.');
             showToast('Please enter your campus email.', 'warning');
             return;
         }
         if (!password) {
+            setFormError('Please enter your password.');
             showToast('Please enter your password.', 'warning');
             return;
         }
@@ -57,6 +61,7 @@ export default function LoginPage() {
             const data = await response.json();
 
             if (response.ok && data.success && data.requireOtp) {
+                setFormError('');
                 setChallenge({
                     email: data.email || identifier,
                     challengeId: data.challengeId,
@@ -67,13 +72,18 @@ export default function LoginPage() {
                 setCooldown(data.cooldownSeconds || 60);
                 showToast(data.message || 'Login verification code sent to your email.', 'success');
             } else if (response.status === 403 && data.unverified) {
+                setFormError(data.message);
                 showToast('⚠️ ' + data.message, 'warning');
             } else {
-                showToast(data.message || 'Invalid email or password.', 'error');
+                const msg = data.message || 'Invalid email or password.';
+                setFormError(msg);
+                showToast(msg, 'error');
             }
         } catch (err) {
             console.error('Login error:', err);
-            showToast('Could not reach Campus Mart authentication server. Please check your connection.', 'error');
+            const msg = 'Could not reach Campus Mart authentication server. Please check your connection.';
+            setFormError(msg);
+            showToast(msg, 'error');
         } finally {
             setLoading(false);
         }
@@ -81,13 +91,18 @@ export default function LoginPage() {
 
     const handleOtpSubmit = async (e) => {
         e.preventDefault();
+        setFormError('');
         if (!challenge?.challengeId) {
-            showToast('Verification challenge expired. Please enter your credentials again.', 'error');
+            const msg = 'Verification challenge expired. Please enter your credentials again.';
+            setFormError(msg);
+            showToast(msg, 'error');
             return;
         }
         const otpVal = otpInput.trim();
         if (otpVal.length !== 6) {
-            showToast('Please enter the 6-digit verification code.', 'warning');
+            const msg = 'Please enter the 6-digit verification code.';
+            setFormError(msg);
+            showToast(msg, 'warning');
             return;
         }
 
@@ -106,18 +121,23 @@ export default function LoginPage() {
             const data = await response.json();
 
             if (response.ok && data.success && data.user) {
+                setFormError('');
                 setCurrentUser(data.user);
                 showToast('🎉 Login successful! Welcome back.', 'success');
                 setTimeout(() => {
                     navigate(data.user.role === 'seller' ? '/seller-dashboard' : '/buyer-dashboard');
                 }, 800);
             } else {
-                showToast(data.message || 'Invalid verification code.', 'error');
+                const msg = data.message || 'Invalid verification code.';
+                setFormError(msg);
+                showToast(msg, 'error');
                 otpInputRef.current?.select();
             }
         } catch (err) {
             console.error('Login OTP verification error:', err);
-            showToast('Failed to verify login code.', 'error');
+            const msg = 'Failed to verify login code.';
+            setFormError(msg);
+            showToast(msg, 'error');
         } finally {
             setOtpLoading(false);
         }
@@ -156,6 +176,12 @@ export default function LoginPage() {
                 <div id="login-form-section">
                     <h2>Sign in to CampusMart</h2>
                     <p className="subtitle">Welcome back! Let&apos;s get you started.</p>
+
+                    {formError && (
+                        <div className="otp-target-info font-mono" style={{ borderColor: 'var(--accent-red)', color: 'var(--accent-red)', background: '#FCE7E6' }} role="alert">
+                            {formError}
+                        </div>
+                    )}
 
                     <form id="login-form" onSubmit={handleLoginSubmit}>
                         <div className="input-group">
@@ -221,6 +247,12 @@ export default function LoginPage() {
                     <div className="otp-target-info font-mono">
                         DISPATCHED TO: <span id="login-otp-target-email">{challenge?.email}</span>
                     </div>
+
+                    {formError && (
+                        <div className="otp-target-info font-mono" style={{ borderColor: 'var(--accent-red)', color: 'var(--accent-red)', background: '#FCE7E6' }} role="alert">
+                            {formError}
+                        </div>
+                    )}
 
                     <form id="login-otp-form" onSubmit={handleOtpSubmit}>
                         <div className="input-group">

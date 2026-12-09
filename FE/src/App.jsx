@@ -77,6 +77,18 @@ function RouteEffects() {
         if (responsiveLink) responsiveLink.disabled = isLanding || isBuyerDashboard;
         if (animLink) animLink.disabled = isLanding || isBuyerDashboard;
 
+        if (isLanding && editorialLink) {
+            const notifyReady = () => {
+                window.dispatchEvent(new Event('resize'));
+                window.dispatchEvent(new CustomEvent('cm:editorial-ready'));
+            };
+            if (editorialLink.sheet) {
+                notifyReady();
+            } else {
+                editorialLink.addEventListener('load', notifyReady, { once: true });
+            }
+        }
+
         document.title = ROUTE_TITLES[path] || 'CampusMart — Student Marketplace';
 
         if (!location.hash) {

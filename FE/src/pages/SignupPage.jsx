@@ -22,6 +22,7 @@ export default function SignupPage() {
     const [otpInput, setOtpInput] = useState('');
     const [otpLoading, setOtpLoading] = useState(false);
     const [cooldown, setCooldown] = useState(0);
+    const [formError, setFormError] = useState('');
 
     const otpInputRef = useRef(null);
 
@@ -41,16 +42,22 @@ export default function SignupPage() {
 
     const handleSignupSubmit = async (e) => {
         e.preventDefault();
+        setFormError('');
         if (!fullName.trim() || !email.trim() || !password || !confirmPassword || !college.trim() || !phone.trim()) {
-            showToast('Please fill in all required fields.', 'warning');
+            const msg = 'Please fill in all required fields.';
+            setFormError(msg);
+            showToast(msg, 'warning');
             return;
         }
         if (password !== confirmPassword) {
-            showToast('Passwords do not match.', 'error');
+            const msg = 'Passwords do not match.';
+            setFormError(msg);
+            showToast(msg, 'error');
             return;
         }
         const pwCheck = validatePasswordRequirements(password);
         if (!pwCheck.valid) {
+            setFormError(pwCheck.message);
             showToast(pwCheck.message, 'warning');
             return;
         }
@@ -72,6 +79,7 @@ export default function SignupPage() {
             const data = await response.json();
 
             if (response.ok && data.success && data.requireOtp) {
+                setFormError('');
                 setChallenge({
                     email: data.email || email.trim(),
                     challengeId: data.challengeId
@@ -81,11 +89,15 @@ export default function SignupPage() {
                 setCooldown(data.cooldownSeconds || 60);
                 showToast(data.message || 'Verification code sent to your campus email.', 'success');
             } else {
-                showToast(data.message || 'Registration failed. Please check your details.', 'error');
+                const msg = data.message || 'Registration failed. Please check your details.';
+                setFormError(msg);
+                showToast(msg, 'error');
             }
         } catch (err) {
             console.error('Registration API error:', err);
-            showToast('Could not reach Campus Mart authentication server. Please check your connection.', 'error');
+            const msg = 'Could not reach Campus Mart authentication server. Please check your connection.';
+            setFormError(msg);
+            showToast(msg, 'error');
         } finally {
             setLoading(false);
         }
@@ -93,13 +105,18 @@ export default function SignupPage() {
 
     const handleOtpSubmit = async (e) => {
         e.preventDefault();
+        setFormError('');
         if (!challenge?.challengeId) {
-            showToast('Verification challenge expired. Please submit the registration form again.', 'error');
+            const msg = 'Verification challenge expired. Please submit the registration form again.';
+            setFormError(msg);
+            showToast(msg, 'error');
             return;
         }
         const otpVal = otpInput.trim();
         if (otpVal.length !== 6) {
-            showToast('Please enter the full 6-digit verification code.', 'warning');
+            const msg = 'Please enter the full 6-digit verification code.';
+            setFormError(msg);
+            showToast(msg, 'warning');
             return;
         }
 
@@ -117,6 +134,7 @@ export default function SignupPage() {
             const data = await response.json();
 
             if (response.ok && data.success) {
+                setFormError('');
                 showToast('🎉 ' + data.message, 'success');
                 if (data.user) {
                     setCurrentUser(data.user);
@@ -127,12 +145,16 @@ export default function SignupPage() {
                     setTimeout(() => navigate('/login'), 1200);
                 }
             } else {
-                showToast(data.message || 'Verification failed. Please check the code.', 'error');
+                const msg = data.message || 'Verification failed. Please check the code.';
+                setFormError(msg);
+                showToast(msg, 'error');
                 otpInputRef.current?.select();
             }
         } catch (err) {
             console.error('OTP Verification error:', err);
-            showToast('Failed to connect to verification server.', 'error');
+            const msg = 'Failed to connect to verification server.';
+            setFormError(msg);
+            showToast(msg, 'error');
         } finally {
             setOtpLoading(false);
         }
@@ -171,6 +193,12 @@ export default function SignupPage() {
                 <div id="signup-form-section">
                     <h2>Create Account</h2>
                     <p className="subtitle">Join the ultimate student marketplace.</p>
+
+                    {formError && (
+                        <div className="otp-target-info font-mono" style={{ borderColor: 'var(--accent-red)', color: 'var(--accent-red)', background: '#FCE7E6' }} role="alert">
+                            {formError}
+                        </div>
+                    )}
 
                     <form id="signup-form" onSubmit={handleSignupSubmit}>
                         <div className="input-group">
@@ -292,6 +320,12 @@ export default function SignupPage() {
                     <div className="otp-target-info font-mono">
                         DISPATCHED TO: <span id="signup-otp-target-email">{challenge?.email}</span>
                     </div>
+
+                    {formError && (
+                        <div className="otp-target-info font-mono" style={{ borderColor: 'var(--accent-red)', color: 'var(--accent-red)', background: '#FCE7E6' }} role="alert">
+                            {formError}
+                        </div>
+                    )}
 
                     <form id="signup-otp-form" onSubmit={handleOtpSubmit}>
                         <div className="input-group">
