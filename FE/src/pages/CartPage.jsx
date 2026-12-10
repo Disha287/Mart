@@ -69,7 +69,9 @@ export default function CartPage() {
 
             <div style={{ backgroundColor: 'var(--secondary-blue)', color: 'var(--neutral-white)', padding: '2rem 0', textAlign: 'center' }}>
                 <div className="container">
-                    <h1 style={{ fontSize: '2rem', color: 'var(--neutral-white)' }}>🛒 Shopping Cart</h1>
+                    <h1 style={{ fontSize: '2rem', color: 'var(--neutral-white)' }}>
+                        <span aria-hidden="true">🛒</span> Shopping Cart
+                    </h1>
                     <p style={{ color: '#EBF2FF' }}>Review your campus items before checkout</p>
                 </div>
             </div>
@@ -80,7 +82,7 @@ export default function CartPage() {
                         <div id="cart-items-container">
                             {detailedItems.length === 0 ? (
                                 <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '4rem 1.5rem' }} className="card">
-                                    <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>🛒</div>
+                                    <div aria-hidden="true" style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>🛒</div>
                                     <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>
                                         Your cart is waiting for something awesome
                                     </h3>
@@ -117,6 +119,7 @@ export default function CartPage() {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 2 }}>
                                                 <input
                                                     type="checkbox"
+                                                    aria-label={`Select ${item.name} for checkout`}
                                                     checked={item.selected}
                                                     onChange={(e) => toggleCartSelection(item.id, e.target.checked)}
                                                     style={{ width: '20px', height: '20px', accentColor: 'var(--accent-orange)', cursor: 'pointer', flexShrink: 0 }}
@@ -143,6 +146,7 @@ export default function CartPage() {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                                 <button
                                                     type="button"
+                                                    aria-label={`Decrease quantity of ${item.name}`}
                                                     onClick={() => updateCartQuantity(item.id, -1)}
                                                     className="btn btn-outline btn-sm"
                                                     style={{ width: '32px', height: '32px', padding: 0 }}
@@ -154,6 +158,7 @@ export default function CartPage() {
                                                 </span>
                                                 <button
                                                     type="button"
+                                                    aria-label={`Increase quantity of ${item.name}`}
                                                     onClick={() => updateCartQuantity(item.id, 1)}
                                                     className="btn btn-outline btn-sm"
                                                     style={{ width: '32px', height: '32px', padding: 0 }}
@@ -168,10 +173,11 @@ export default function CartPage() {
                                                 </div>
                                                 <button
                                                     type="button"
+                                                    aria-label={`Remove ${item.name} from cart`}
                                                     onClick={() => removeFromCart(item.id)}
                                                     style={{ background: 'none', border: 'none', color: 'var(--danger-red)', fontSize: '0.8rem', cursor: 'pointer', marginTop: '4px' }}
                                                 >
-                                                    Remove 🗑️
+                                                    Remove <span aria-hidden="true">🗑️</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -222,11 +228,11 @@ export default function CartPage() {
                                     </div>
 
                                     <button type="button" onClick={handleCheckout} className="btn btn-accent btn-block btn-lg" style={{ marginTop: '1.5rem' }}>
-                                        ⚡ Place Order
+                                        <span aria-hidden="true">⚡</span> Place Order
                                     </button>
 
                                     <p style={{ fontSize: '0.8rem', color: 'var(--neutral-text-muted)', textAlign: 'center', marginTop: '1rem' }}>
-                                        ℹ️ Order placed successfully. You will be connected with the seller on WhatsApp to coordinate cash/UPI payment on delivery.
+                                        <span aria-hidden="true">ℹ️</span> Order placed successfully. You will be connected with the seller on WhatsApp to coordinate cash/UPI payment on delivery.
                                     </p>
                                 </div>
                             </div>
