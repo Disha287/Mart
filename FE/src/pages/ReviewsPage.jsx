@@ -12,21 +12,42 @@ const REVIEW_FILTERS = [
     { key: 'tuck', label: '✏️ Tuck Shop Deliveries' }
 ];
 
+const INITIAL_REVIEW_FORM = {
+    author: '',
+    category: 'marketplace',
+    rating: 5,
+    item: '',
+    comment: ''
+};
+
+function formatStars(rating) {
+    const clamped = Math.max(0, Math.min(5, Number(rating) || 0));
+    return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
+}
+
 export default function ReviewsPage() {
     const { reviews, addReview } = useApp();
     const [activeCat, setActiveCat] = useState('all');
     const [modalOpen, setModalOpen] = useState(false);
 
-    const [author, setAuthor] = useState('');
-    const [category, setCategory] = useState('marketplace');
-    const [rating, setRating] = useState(5);
-    const [item, setItem] = useState('');
-    const [comment, setComment] = useState('');
+    const [author, setAuthor] = useState(INITIAL_REVIEW_FORM.author);
+    const [category, setCategory] = useState(INITIAL_REVIEW_FORM.category);
+    const [rating, setRating] = useState(INITIAL_REVIEW_FORM.rating);
+    const [item, setItem] = useState(INITIAL_REVIEW_FORM.item);
+    const [comment, setComment] = useState(INITIAL_REVIEW_FORM.comment);
 
     const filteredReviews = useMemo(() => {
         if (activeCat === 'all') return reviews;
         return reviews.filter((r) => r.category === activeCat);
     }, [activeCat, reviews]);
+
+    const resetReviewForm = () => {
+        setAuthor(INITIAL_REVIEW_FORM.author);
+        setCategory(INITIAL_REVIEW_FORM.category);
+        setRating(INITIAL_REVIEW_FORM.rating);
+        setItem(INITIAL_REVIEW_FORM.item);
+        setComment(INITIAL_REVIEW_FORM.comment);
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -40,11 +61,7 @@ export default function ReviewsPage() {
             date: new Date().toISOString().split('T')[0]
         });
         setModalOpen(false);
-        setAuthor('');
-        setCategory('marketplace');
-        setRating(5);
-        setItem('');
-        setComment('');
+        resetReviewForm();
     };
 
     return (
@@ -127,7 +144,7 @@ export default function ReviewsPage() {
 
                     <div className="grid grid-cols-3" style={{ gap: '1.5rem', marginBottom: '3.5rem' }} id="reviews-list-container">
                         {filteredReviews.map((r, idx) => {
-                            const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+                            const stars = formatStars(r.rating);
                             return (
                                 <div key={idx} className="card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                                     <div>
