@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { formatCurrency } from '../utils/helpers';
+import { API_BASE, formatCurrency } from '../utils/helpers';
 
 const RAIL_CARDS = [
     {
@@ -186,7 +186,7 @@ export default function LandingPage() {
         async function loadFeed() {
             let list = [];
             try {
-                const res = await fetch('/api/products');
+                const res = await fetch(`${API_BASE}/products`);
                 if (res.ok) {
                     const json = await res.json();
                     list = Array.isArray(json) ? json : json && Array.isArray(json.data) ? json.data : [];

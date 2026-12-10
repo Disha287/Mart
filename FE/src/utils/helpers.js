@@ -86,8 +86,16 @@ export function validatePasswordRequirements(password) {
     return { valid: true };
 }
 
-export const AUTH_API_BASE =
-    typeof window !== 'undefined' && window.location.port === '4173'
-        ? 'http://localhost:5000/api/auth'
-        : '/api/auth';
+const API_ORIGIN =
+    typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL
+        ? String(import.meta.env.VITE_API_BASE_URL).replace(/\/+$/, '')
+        : '';
+
+export const API_BASE = API_ORIGIN
+    ? `${API_ORIGIN}/api`
+    : typeof window !== 'undefined' && window.location.port === '4173'
+        ? 'http://localhost:5000/api'
+        : '/api';
+
+export const AUTH_API_BASE = `${API_BASE}/auth`;
 
