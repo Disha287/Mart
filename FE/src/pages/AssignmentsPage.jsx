@@ -6,6 +6,40 @@ import StarRating from '../components/StarRating';
 import { useApp } from '../context/AppContext';
 import { buildWhatsAppLink, formatCurrency, resolveImagePath } from '../utils/helpers';
 
+const DEFAULT_MENTOR_IMAGE = 'assets/images/products/unsplash_bc7fd7de1a6a5302ac248f841c01a3d4.jpg';
+const FALLBACK_IMAGE = '/assets/images/campus-fallback.jpg';
+const DEFAULT_WHATSAPP_PHONE = '9876543210';
+
+const REQUIREMENT_CATEGORIES = [
+    { value: 'Software', label: 'Software & Programming' },
+    { value: 'Hardware', label: 'Hardware & Electronics' },
+    { value: 'Web Development', label: 'Web Development' },
+    { value: 'Data Analysis', label: 'Data Analysis & ML' },
+    { value: 'Documentation', label: 'Documentation & PPT' },
+    { value: 'Other Academic Help', label: 'Other Academic Help' }
+];
+
+const RATING_OPTIONS = [
+    { value: 5, label: '⭐⭐⭐⭐⭐ 5 Stars (Outstanding Guidance)' },
+    { value: 4, label: '⭐⭐⭐⭐ 4 Stars (Very Helpful)' },
+    { value: 3, label: '⭐⭐⭐ 3 Stars (Good Support)' },
+    { value: 2, label: '⭐⭐ 2 Stars (Average)' },
+    { value: 1, label: '⭐ 1 Star (Needs Improvement)' }
+];
+
+function isAcademicProvider(provider) {
+    return (
+        provider.isMentor ||
+        provider.category === 'Academic Help' ||
+        provider.category === 'Electronics & Tech' ||
+        (provider.skills && (provider.skills.includes('Python') || provider.skills.includes('DBMS')))
+    );
+}
+
+function parseSkillList(rawSkills, fallback = []) {
+    return rawSkills.trim() ? rawSkills.split(',').map((s) => s.trim()) : fallback;
+}
+
 export default function AssignmentsPage() {
     const {
         academicRequests,
@@ -41,14 +75,7 @@ export default function AssignmentsPage() {
     const [rateFeedback, setRateFeedback] = useState('');
 
     const academicProviders = useMemo(
-        () =>
-            serviceProviders.filter(
-                (p) =>
-                    p.isMentor ||
-                    p.category === 'Academic Help' ||
-                    p.category === 'Electronics & Tech' ||
-                    (p.skills && (p.skills.includes('Python') || p.skills.includes('DBMS')))
-            ),
+        () => serviceProviders.filter(isAcademicProvider),
         [serviceProviders]
     );
 
@@ -63,7 +90,7 @@ export default function AssignmentsPage() {
             showToast('Please fill in all required fields', 'warning');
             return;
         }
-        const skills = reqSkills.trim() ? reqSkills.split(',').map((s) => s.trim()) : ['General Help'];
+        const skills = parseSkillList(reqSkills, ['General Help']);
         addAcademicRequest({
             id: 'req_' + Date.now(),
             title: reqTitle.trim(),
@@ -97,7 +124,7 @@ export default function AssignmentsPage() {
             name: mentorName.trim(),
             category: 'Academic Help',
             isMentor: true,
-            skills: mentorSkills.split(',').map((s) => s.trim()),
+            skills: parseSkillList(mentorSkills),
             description: mentorDesc.trim(),
             startingPrice: Number(mentorPrice),
             experience: mentorRole.trim(),
@@ -105,7 +132,7 @@ export default function AssignmentsPage() {
             trustScore: 98,
             completedCount: 1,
             phone: mentorPhone.trim(),
-            image: 'assets/images/products/unsplash_bc7fd7de1a6a5302ac248f841c01a3d4.jpg'
+            image: DEFAULT_MENTOR_IMAGE
         });
         setMentorModalOpen(false);
         setMentorName('');
@@ -174,7 +201,7 @@ export default function AssignmentsPage() {
                             ) : (
                                 academicRequests.map((r) => {
                                     const waMsg = `Hi ${r.studentName}, I saw your Academic Help post "${r.title}" on CampusMart. I'd like to offer project guidance for your budget of ${formatCurrency(r.budget)}.`;
-                                    const waUrl = buildWhatsAppLink(r.studentPhone || '9876543210', waMsg);
+                                    const waUrl = buildWhatsAppLink(r.studentPhone || DEFAULT_WHATSAPP_PHONE, waMsg);
 
                                     return (
                                         <div key={r.id} className="card" style={{ padding: '1.5rem', borderLeft: '4px solid var(--primary)' }}>
@@ -263,7 +290,7 @@ export default function AssignmentsPage() {
                             ) : (
                                 academicProviders.map((p) => {
                                     const waMsg = `Hi ${p.name}, I found your mentor profile on CampusMart under Academic Assistance. I need project guidance. Are you available for a session?`;
-                                    const waUrl = buildWhatsAppLink(p.phone || '9876543210', waMsg);
+                                    const waUrl = buildWhatsAppLink(p.phone || DEFAULT_WHATSAPP_PHONE, waMsg);
                                     const ratingCount = (p.reviews || []).length || p.completedCount || 12;
 
                                     return (
@@ -271,11 +298,11 @@ export default function AssignmentsPage() {
                                             <div onClick={() => setDetailsMentorId(p.id)} style={{ cursor: 'pointer' }} title="Click to view full profile & reviews">
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
                                                     <img
-                                                        src={resolveImagePath(p.image || 'assets/images/products/unsplash_bc7fd7de1a6a5302ac248f841c01a3d4.jpg')}
+                                                        src={resolveImagePath(p.image || DEFAULT_MENTOR_IMAGE)}
                                                         alt={p.name}
                                                         style={{ width: '54px', height: '54px', borderRadius: 'var(--radius-full)', objectFit: 'cover' }}
                                                         onError={(e) => {
-                                                            e.currentTarget.src = '/assets/images/campus-fallback.jpg';
+                                                            e.currentTarget.src = FALLBACK_IMAGE;
                                                         }}
                                                     />
                                                     <div>
@@ -378,12 +405,11 @@ export default function AssignmentsPage() {
                         <div className="form-group">
                             <label className="form-label">Category</label>
                             <select className="form-select" value={reqCategory} onChange={(e) => setReqCategory(e.target.value)} required>
-                                <option value="Software">Software &amp; Programming</option>
-                                <option value="Hardware">Hardware &amp; Electronics</option>
-                                <option value="Web Development">Web Development</option>
-                                <option value="Data Analysis">Data Analysis &amp; ML</option>
-                                <option value="Documentation">Documentation &amp; PPT</option>
-                                <option value="Other Academic Help">Other Academic Help</option>
+                                {REQUIREMENT_CATEGORIES.map((cat) => (
+                                    <option key={cat.value} value={cat.value}>
+                                        {cat.label}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                         <div className="form-group">
@@ -569,11 +595,11 @@ export default function AssignmentsPage() {
                     <div className="form-group">
                         <label className="form-label">Select Star Rating</label>
                         <select className="form-select" value={rateStars} onChange={(e) => setRateStars(Number(e.target.value))} required>
-                            <option value={5}>⭐⭐⭐⭐⭐ 5 Stars (Outstanding Guidance)</option>
-                            <option value={4}>⭐⭐⭐⭐ 4 Stars (Very Helpful)</option>
-                            <option value={3}>⭐⭐⭐ 3 Stars (Good Support)</option>
-                            <option value={2}>⭐⭐ 2 Stars (Average)</option>
-                            <option value={1}>⭐ 1 Star (Needs Improvement)</option>
+                            {RATING_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
@@ -615,11 +641,11 @@ export default function AssignmentsPage() {
                         <div>
                             <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start', marginBottom: '1.5rem', flexWrap: 'wrap', textAlign: 'left' }}>
                                 <img
-                                    src={resolveImagePath(detailsMentor.image || 'assets/images/products/unsplash_bc7fd7de1a6a5302ac248f841c01a3d4.jpg')}
+                                    src={resolveImagePath(detailsMentor.image || DEFAULT_MENTOR_IMAGE)}
                                     alt={detailsMentor.name}
                                     style={{ width: '80px', height: '80px', borderRadius: 'var(--radius-full)', objectFit: 'cover', border: '2px solid var(--secondary-blue-light)' }}
                                     onError={(e) => {
-                                        e.currentTarget.src = '/assets/images/campus-fallback.jpg';
+                                        e.currentTarget.src = FALLBACK_IMAGE;
                                     }}
                                 />
                                 <div style={{ flex: 1, minWidth: '200px' }}>
@@ -695,7 +721,7 @@ export default function AssignmentsPage() {
                                 <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
                                     <a
                                         href={buildWhatsAppLink(
-                                            detailsMentor.phone || '9876543210',
+                                            detailsMentor.phone || DEFAULT_WHATSAPP_PHONE,
                                             `Hi ${detailsMentor.name}, I found your mentor profile on CampusMart. I would like to book an academic assistance session with you.`
                                         )}
                                         target="_blank"
