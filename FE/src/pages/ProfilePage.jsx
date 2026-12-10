@@ -53,6 +53,7 @@ export default function ProfilePage() {
                             }}
                         >
                             <div
+                                aria-hidden="true"
                                 style={{
                                     width: '80px',
                                     height: '80px',
@@ -88,7 +89,7 @@ export default function ProfilePage() {
 
                         <form id="profile-edit-form" onSubmit={handleSubmit}>
                             <div className="form-group">
-                                <label className="form-label">Full Name</label>
+                                <label className="form-label" htmlFor="prof-name">Full Name</label>
                                 <input
                                     type="text"
                                     id="prof-name"
@@ -101,7 +102,7 @@ export default function ProfilePage() {
 
                             <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                                 <div className="form-group">
-                                    <label className="form-label">Campus Email</label>
+                                    <label className="form-label" htmlFor="prof-email">Campus Email</label>
                                     <input
                                         type="email"
                                         id="prof-email"
@@ -111,7 +112,7 @@ export default function ProfilePage() {
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label className="form-label">WhatsApp Phone</label>
+                                    <label className="form-label" htmlFor="prof-phone">WhatsApp Phone</label>
                                     <input
                                         type="tel"
                                         id="prof-phone"
@@ -124,7 +125,7 @@ export default function ProfilePage() {
                             </div>
 
                             <div className="form-group">
-                                <label className="form-label">College / Department / Branch</label>
+                                <label className="form-label" htmlFor="prof-college">College / Department / Branch</label>
                                 <input
                                     type="text"
                                     id="prof-college"
