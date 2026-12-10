@@ -110,13 +110,15 @@ const SHOWCASE_FILTERS = [
     { key: 'media', label: '📹 Video & Reels' }
 ];
 
+function filterShowcaseItems(category) {
+    if (category === 'all') return SHOWCASE_ITEMS;
+    return SHOWCASE_ITEMS.filter((item) => item.category === category);
+}
+
 export default function ShowcasePage() {
     const [activeCat, setActiveCat] = useState('all');
 
-    const visibleItems = useMemo(() => {
-        if (activeCat === 'all') return SHOWCASE_ITEMS;
-        return SHOWCASE_ITEMS.filter((item) => item.category === activeCat);
-    }, [activeCat]);
+    const visibleItems = useMemo(() => filterShowcaseItems(activeCat), [activeCat]);
 
     return (
         <>
@@ -156,6 +158,7 @@ export default function ShowcasePage() {
                             <button
                                 key={f.key}
                                 type="button"
+                                aria-pressed={activeCat === f.key}
                                 className={`btn btn-sm showcase-filter-btn ${activeCat === f.key ? 'btn-primary' : 'btn-outline'}`}
                                 onClick={() => setActiveCat(f.key)}
                             >
@@ -167,7 +170,7 @@ export default function ShowcasePage() {
                     <div className="grid grid-cols-3" style={{ gap: '2rem', marginBottom: '3.5rem' }} id="showcase-grid">
                         {visibleItems.map((item) => (
                             <div key={item.title} className="card showcase-card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                                <div style={{ height: '200px', background: item.gradient, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3.5rem', color: 'white' }}>
+                                <div aria-hidden="true" style={{ height: '200px', background: item.gradient, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3.5rem', color: 'white' }}>
                                     {item.emoji}
                                 </div>
                                 <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
