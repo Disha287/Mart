@@ -198,7 +198,7 @@ export default function BuyerDashboardPage() {
                     <button type="button" className="kpi-metric-card" style={{ textAlign: 'left' }} onClick={() => setActiveTab('orders')}>
                         <div className="kpi-label">
                             <span>01 // ORDERS</span>
-                            <span>📦</span>
+                            <span aria-hidden="true">📦</span>
                         </div>
                         <div className="kpi-num" id="buyer-stat-orders">{orders.length}</div>
                         <div className="kpi-sub">Active &amp; Completed Pickups</div>
@@ -207,7 +207,7 @@ export default function BuyerDashboardPage() {
                     <button type="button" className="kpi-metric-card" style={{ textAlign: 'left' }} onClick={() => setActiveTab('offers')}>
                         <div className="kpi-label">
                             <span>02 // OFFERS</span>
-                            <span style={{ color: 'var(--accent-red)' }}>🏷️</span>
+                            <span aria-hidden="true" style={{ color: 'var(--accent-red)' }}>🏷️</span>
                         </div>
                         <div className="kpi-num" id="buyer-stat-offers" style={{ color: 'var(--accent-red)' }}>
                             {buyerOffers.length}
@@ -218,7 +218,7 @@ export default function BuyerDashboardPage() {
                     <button type="button" className="kpi-metric-card" style={{ textAlign: 'left' }} onClick={() => setActiveTab('wishlist')}>
                         <div className="kpi-label">
                             <span>03 // WISHLIST</span>
-                            <span>❤️</span>
+                            <span aria-hidden="true">❤️</span>
                         </div>
                         <div className="kpi-num" id="buyer-stat-wishlist">{wishlist.length}</div>
                         <div className="kpi-sub">Saved Campus Finds</div>
@@ -227,7 +227,7 @@ export default function BuyerDashboardPage() {
                     <Link to="/cart" className="kpi-metric-card">
                         <div className="kpi-label">
                             <span>04 // CART</span>
-                            <span>🛒</span>
+                            <span aria-hidden="true">🛒</span>
                         </div>
                         <div className="kpi-num" id="buyer-stat-cart">{cartCount}</div>
                         <div className="kpi-sub">Items Ready For Checkout</div>
@@ -235,43 +235,55 @@ export default function BuyerDashboardPage() {
                 </div>
 
                 <div className="dashboard-console">
-                    <div className="console-tab-bar" role="tablist">
+                    <div className="console-tab-bar" role="tablist" aria-label="Buyer dashboard sections">
                         <button
+                            id="tab-buyer-offers"
                             type="button"
                             className={`console-tab-btn${activeTab === 'offers' ? ' active' : ''}`}
                             role="tab"
+                            aria-selected={activeTab === 'offers'}
+                            aria-controls="panel-buyer-offers"
                             onClick={() => setActiveTab('offers')}
                         >
-                            🏷️ NEGOTIATED OFFERS (<span>{buyerOffers.length}</span>)
+                            <span aria-hidden="true">🏷️</span> NEGOTIATED OFFERS (<span>{buyerOffers.length}</span>)
                         </button>
                         <button
+                            id="tab-buyer-orders"
                             type="button"
                             className={`console-tab-btn${activeTab === 'orders' ? ' active' : ''}`}
                             role="tab"
+                            aria-selected={activeTab === 'orders'}
+                            aria-controls="panel-buyer-orders"
                             onClick={() => setActiveTab('orders')}
                         >
-                            📦 RECENT ORDERS (<span>{orders.length}</span>)
+                            <span aria-hidden="true">📦</span> RECENT ORDERS (<span>{orders.length}</span>)
                         </button>
                         <button
+                            id="tab-buyer-wishlist"
                             type="button"
                             className={`console-tab-btn${activeTab === 'wishlist' ? ' active' : ''}`}
                             role="tab"
+                            aria-selected={activeTab === 'wishlist'}
+                            aria-controls="panel-buyer-wishlist"
                             onClick={() => setActiveTab('wishlist')}
                         >
-                            ❤️ SAVED WISHLIST (<span>{wishlist.length}</span>)
+                            <span aria-hidden="true">❤️</span> SAVED WISHLIST (<span>{wishlist.length}</span>)
                         </button>
                         <button
+                            id="tab-buyer-actions"
                             type="button"
                             className={`console-tab-btn${activeTab === 'actions' ? ' active' : ''}`}
                             role="tab"
+                            aria-selected={activeTab === 'actions'}
+                            aria-controls="panel-buyer-actions"
                             onClick={() => setActiveTab('actions')}
                         >
-                            ⚡ QUICK ACTIONS
+                            <span aria-hidden="true">⚡</span> QUICK ACTIONS
                         </button>
                     </div>
 
                     {activeTab === 'offers' && (
-                        <div className="console-tab-pane" role="tabpanel">
+                        <div id="panel-buyer-offers" className="console-tab-pane" role="tabpanel" aria-labelledby="tab-buyer-offers">
                             <div className="console-panel-head">
                                 <div>
                                     <h2 className="console-panel-title">NEGOTIATED PRICE PROPOSALS</h2>
@@ -351,7 +363,7 @@ export default function BuyerDashboardPage() {
                     )}
 
                     {activeTab === 'orders' && (
-                        <div className="console-tab-pane" role="tabpanel">
+                        <div id="panel-buyer-orders" className="console-tab-pane" role="tabpanel" aria-labelledby="tab-buyer-orders">
                             <div className="console-panel-head">
                                 <div>
                                     <h2 className="console-panel-title">CAMPUS ORDERS &amp; HANDOFFS</h2>
@@ -410,7 +422,7 @@ export default function BuyerDashboardPage() {
                     )}
 
                     {activeTab === 'wishlist' && (
-                        <div className="console-tab-pane" role="tabpanel">
+                        <div id="panel-buyer-wishlist" className="console-tab-pane" role="tabpanel" aria-labelledby="tab-buyer-wishlist">
                             <div className="console-panel-head">
                                 <div>
                                     <h2 className="console-panel-title">SAVED ITEMS &amp; ESSENTIALS</h2>
@@ -464,7 +476,7 @@ export default function BuyerDashboardPage() {
                     )}
 
                     {activeTab === 'actions' && (
-                        <div className="console-tab-pane" role="tabpanel">
+                        <div id="panel-buyer-actions" className="console-tab-pane" role="tabpanel" aria-labelledby="tab-buyer-actions">
                             <div className="console-panel-head">
                                 <div>
                                     <h2 className="console-panel-title">QUICK ACCESS DIRECTORY</h2>
