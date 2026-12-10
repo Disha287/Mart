@@ -4,6 +4,49 @@ import { useApp } from '../context/AppContext';
 import '../styles/buyer-dashboard.css';
 import { resolveImagePath } from '../utils/helpers';
 
+const FALLBACK_OFFER_IMAGE = '/assets/images/products/unsplash_calculator.jpg';
+const LOGOUT_REDIRECT_DELAY_MS = 600;
+
+const QUICK_ACTIONS = [
+    { to: '/marketplace', step: '01 // BROWSE', title: 'FULL CATALOGUE', subtitle: 'Search books, tech & dorm gear →' },
+    { to: '/cart', step: '02 // CHECKOUT', title: 'SHOPPING CART', subtitle: 'Review items & finalize order →' },
+    { to: '/create-listing', step: '03 // CIRCULATE', title: 'SELL AN ITEM', subtitle: 'Pass tools to another student →' },
+    { to: '/contact', step: '04 // SUPPORT', title: 'HELP DESK', subtitle: 'Report order or handoff issue →' }
+];
+
+function collectBuyerOffers(products, user) {
+    const list = [];
+    products.forEach((p) => {
+        if (!p.offers || p.offers.length === 0) return;
+        p.offers.forEach((of) => {
+            const matches =
+                !user ||
+                user.role === 'buyer' ||
+                of.buyerId === user?.id ||
+                of.buyerName === user?.name ||
+                of.buyerId === 'usr_buyer_1';
+            if (matches) {
+                list.push({
+                    ...of,
+                    productId: p.id,
+                    productName: p.name,
+                    productImage: p.image,
+                    originalPrice: p.price,
+                    sellerName: p.sellerName || 'Campus Seller',
+                    location: p.location || 'Hostel Block'
+                });
+            }
+        });
+    });
+    return list;
+}
+
+function getOfferStatusClass(status) {
+    if (status === 'Accepted') return 'status-accepted';
+    if (status === 'Rejected') return 'status-rejected';
+    return 'status-pending';
+}
+
 export default function BuyerDashboardPage() {
     const { user, orders, wishlist, cartCount, products, logoutUser } = useApp();
     const [activeTab, setActiveTab] = useState('offers');
@@ -13,33 +56,10 @@ export default function BuyerDashboardPage() {
     const collegeText = (user?.college || 'CHITKARA UNIVERSITY').toUpperCase();
     const emailText = user?.email ? user.email.toLowerCase() : 'logged in as student';
 
-    const buyerOffers = useMemo(() => {
-        const list = [];
-        products.forEach((p) => {
-            if (p.offers && p.offers.length > 0) {
-                p.offers.forEach((of) => {
-                    const matches =
-                        !user ||
-                        user.role === 'buyer' ||
-                        of.buyerId === user?.id ||
-                        of.buyerName === user?.name ||
-                        of.buyerId === 'usr_buyer_1';
-                    if (matches) {
-                        list.push({
-                            ...of,
-                            productId: p.id,
-                            productName: p.name,
-                            productImage: p.image,
-                            originalPrice: p.price,
-                            sellerName: p.sellerName || 'Campus Seller',
-                            location: p.location || 'Hostel Block'
-                        });
-                    }
-                });
-            }
-        });
-        return list;
-    }, [products, user]);
+    const buyerOffers = useMemo(
+        () => collectBuyerOffers(products, user),
+        [products, user]
+    );
 
     const wishlistProducts = useMemo(
         () => products.filter((p) => wishlist.includes(p.id)),
@@ -106,7 +126,7 @@ export default function BuyerDashboardPage() {
                                     type="button"
                                     onClick={() => {
                                         logoutUser();
-                                        setTimeout(() => navigate('/login'), 600);
+                                        setTimeout(() => navigate('/login'), LOGOUT_REDIRECT_DELAY_MS);
                                     }}
                                     style={{
                                         background: 'var(--ink-primary, #171717)',
@@ -275,9 +295,7 @@ export default function BuyerDashboardPage() {
                                 </div>
                             ) : (
                                 buyerOffers.map((of) => {
-                                    let statusClass = 'status-pending';
-                                    if (of.status === 'Accepted') statusClass = 'status-accepted';
-                                    else if (of.status === 'Rejected') statusClass = 'status-rejected';
+                                    const statusClass = getOfferStatusClass(of.status);
 
                                     const offered = Number(of.amount) || 0;
                                     const original = Number(of.originalPrice) || 0;
@@ -290,7 +308,7 @@ export default function BuyerDashboardPage() {
                                                         src={resolveImagePath(of.productImage)}
                                                         alt={of.productName}
                                                         onError={(e) => {
-                                                            e.currentTarget.src = '/assets/images/products/unsplash_calculator.jpg';
+                                                            e.currentTarget.src = FALLBACK_OFFER_IMAGE;
                                                         }}
                                                     />
                                                 </div>
@@ -457,29 +475,15 @@ export default function BuyerDashboardPage() {
                             </div>
 
                             <div className="quick-actions-grid">
-                                <Link to="/marketplace" className="action-tile">
-                                    <span className="font-mono" style={{ fontSize: '10px', color: 'var(--accent-red)' }}>01 // BROWSE</span>
-                                    <h3 className="action-tile-title">FULL CATALOGUE</h3>
-                                    <span className="action-tile-sub">Search books, tech &amp; dorm gear →</span>
-                                </Link>
-
-                                <Link to="/cart" className="action-tile">
-                                    <span className="font-mono" style={{ fontSize: '10px', color: 'var(--accent-red)' }}>02 // CHECKOUT</span>
-                                    <h3 className="action-tile-title">SHOPPING CART</h3>
-                                    <span className="action-tile-sub">Review items &amp; finalize order →</span>
-                                </Link>
-
-                                <Link to="/create-listing" className="action-tile">
-                                    <span className="font-mono" style={{ fontSize: '10px', color: 'var(--accent-red)' }}>03 // CIRCULATE</span>
-                                    <h3 className="action-tile-title">SELL AN ITEM</h3>
-                                    <span className="action-tile-sub">Pass tools to another student →</span>
-                                </Link>
-
-                                <Link to="/contact" className="action-tile">
-                                    <span className="font-mono" style={{ fontSize: '10px', color: 'var(--accent-red)' }}>04 // SUPPORT</span>
-                                    <h3 className="action-tile-title">HELP DESK</h3>
-                                    <span className="action-tile-sub">Report order or handoff issue →</span>
-                                </Link>
+                                {QUICK_ACTIONS.map((action) => (
+                                    <Link key={action.to} to={action.to} className="action-tile">
+                                        <span className="font-mono" style={{ fontSize: '10px', color: 'var(--accent-red)' }}>
+                                            {action.step}
+                                        </span>
+                                        <h3 className="action-tile-title">{action.title}</h3>
+                                        <span className="action-tile-sub">{action.subtitle}</span>
+                                    </Link>
+                                ))}
                             </div>
                         </div>
                     )}
