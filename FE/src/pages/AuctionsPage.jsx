@@ -4,14 +4,23 @@ import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 import { formatCurrency } from '../utils/helpers';
 
+function getSellerAuctionProducts(products, user) {
+    const biddingProducts = products.filter((p) => p.listingType === 'bidding');
+    if (!user) return biddingProducts;
+    return biddingProducts.filter((p) => p.sellerId === user.id || p.sellerName === user.name);
+}
+
+function getBidKey(productId, bid, index) {
+    return `${productId}-${bid.bidderId || 'bid'}-${bid.date || index}-${index}`;
+}
+
 export default function AuctionsPage() {
     const { user, products, selectAuctionWinner } = useApp();
 
-    const auctionProducts = useMemo(() => {
-        const list = products.filter((p) => p.listingType === 'bidding');
-        if (!user) return list;
-        return list.filter((p) => p.sellerId === user.id || p.sellerName === user.name);
-    }, [products, user]);
+    const auctionProducts = useMemo(
+        () => getSellerAuctionProducts(products, user),
+        [products, user]
+    );
 
     return (
         <>
@@ -58,7 +67,7 @@ export default function AuctionsPage() {
                                         {bids.length > 0 ? (
                                             bids.map((b, idx) => (
                                                 <div
-                                                    key={idx}
+                                                    key={getBidKey(p.id, b, idx)}
                                                     style={{
                                                         display: 'flex',
                                                         alignItems: 'center',
