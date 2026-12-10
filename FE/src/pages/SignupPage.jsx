@@ -11,6 +11,16 @@ function sanitizeOtpDigits(value) {
     return String(value || '').replace(/\D/g, '').slice(0, OTP_LENGTH);
 }
 
+async function postAuthEndpoint(endpoint, payload) {
+    const response = await fetch(`${AUTH_API_BASE}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    return { ok: response.ok, data };
+}
+
 export default function SignupPage() {
     const { setCurrentUser, showToast } = useApp();
     const navigate = useNavigate();
@@ -71,21 +81,16 @@ export default function SignupPage() {
 
         setLoading(true);
         try {
-            const response = await fetch(`${AUTH_API_BASE}/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: fullName.trim(),
-                    email: email.trim(),
-                    password,
-                    role,
-                    college: college.trim(),
-                    phone: phone.trim()
-                })
+            const { ok, data } = await postAuthEndpoint('/register', {
+                name: fullName.trim(),
+                email: email.trim(),
+                password,
+                role,
+                college: college.trim(),
+                phone: phone.trim()
             });
-            const data = await response.json();
 
-            if (response.ok && data.success && data.requireOtp) {
+            if (ok && data.success && data.requireOtp) {
                 setFormError('');
                 setChallenge({
                     email: data.email || email.trim(),
@@ -129,18 +134,13 @@ export default function SignupPage() {
 
         setOtpLoading(true);
         try {
-            const response = await fetch(`${AUTH_API_BASE}/verify-registration-otp`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: challenge.email,
-                    challengeId: challenge.challengeId,
-                    otp: otpVal
-                })
+            const { ok, data } = await postAuthEndpoint('/verify-registration-otp', {
+                email: challenge.email,
+                challengeId: challenge.challengeId,
+                otp: otpVal
             });
-            const data = await response.json();
 
-            if (response.ok && data.success) {
+            if (ok && data.success) {
                 setFormError('');
                 showToast('🎉 ' + data.message, 'success');
                 if (data.user) {
@@ -170,13 +170,11 @@ export default function SignupPage() {
     const handleResend = async () => {
         if (!challenge || cooldown > 0) return;
         try {
-            const response = await fetch(`${AUTH_API_BASE}/resend-registration-otp`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: challenge.email, challengeId: challenge.challengeId })
+            const { ok, data } = await postAuthEndpoint('/resend-registration-otp', {
+                email: challenge.email,
+                challengeId: challenge.challengeId
             });
-            const data = await response.json();
-            if (response.ok && data.success) {
+            if (ok && data.success) {
                 setChallenge((prev) => ({ ...prev, challengeId: data.challengeId }));
                 setOtpInput('');
                 setCooldown(data.cooldownSeconds || DEFAULT_OTP_COOLDOWN);
