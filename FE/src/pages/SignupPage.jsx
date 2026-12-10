@@ -4,6 +4,13 @@ import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/AppContext';
 import { AUTH_API_BASE, validatePasswordRequirements } from '../utils/helpers';
 
+const OTP_LENGTH = 6;
+const DEFAULT_OTP_COOLDOWN = 60;
+
+function sanitizeOtpDigits(value) {
+    return String(value || '').replace(/\D/g, '').slice(0, OTP_LENGTH);
+}
+
 export default function SignupPage() {
     const { setCurrentUser, showToast } = useApp();
     const navigate = useNavigate();
@@ -86,7 +93,7 @@ export default function SignupPage() {
                 });
                 setOtpInput('');
                 setOtpStep(true);
-                setCooldown(data.cooldownSeconds || 60);
+                setCooldown(data.cooldownSeconds || DEFAULT_OTP_COOLDOWN);
                 showToast(data.message || 'Verification code sent to your campus email.', 'success');
             } else {
                 const msg = data.message || 'Registration failed. Please check your details.';
@@ -113,7 +120,7 @@ export default function SignupPage() {
             return;
         }
         const otpVal = otpInput.trim();
-        if (otpVal.length !== 6) {
+        if (otpVal.length !== OTP_LENGTH) {
             const msg = 'Please enter the full 6-digit verification code.';
             setFormError(msg);
             showToast(msg, 'warning');
@@ -172,7 +179,7 @@ export default function SignupPage() {
             if (response.ok && data.success) {
                 setChallenge((prev) => ({ ...prev, challengeId: data.challengeId }));
                 setOtpInput('');
-                setCooldown(data.cooldownSeconds || 60);
+                setCooldown(data.cooldownSeconds || DEFAULT_OTP_COOLDOWN);
                 showToast(data.message || 'A fresh verification code has been dispatched.', 'success');
                 otpInputRef.current?.focus();
             } else {
@@ -336,16 +343,15 @@ export default function SignupPage() {
                                 id="signup-otp-input"
                                 className="otp-input-field"
                                 placeholder="••••••"
-                                maxLength={6}
+                                maxLength={OTP_LENGTH}
                                 pattern="[0-9]{6}"
                                 inputMode="numeric"
                                 autoComplete="one-time-code"
                                 value={otpInput}
-                                onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                                onChange={(e) => setOtpInput(sanitizeOtpDigits(e.target.value))}
                                 onPaste={(e) => {
                                     e.preventDefault();
-                                    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-                                    setOtpInput(pasted);
+                                    setOtpInput(sanitizeOtpDigits(e.clipboardData.getData('text')));
                                 }}
                                 required
                             />
