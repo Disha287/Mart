@@ -129,6 +129,7 @@ export default function ReviewsPage() {
                                 <button
                                     key={f.key}
                                     type="button"
+                                    aria-pressed={activeCat === f.key}
                                     className={`btn btn-sm review-filter-btn ${activeCat === f.key ? 'btn-primary' : 'btn-outline'}`}
                                     onClick={() => setActiveCat(f.key)}
                                 >
@@ -180,9 +181,10 @@ export default function ReviewsPage() {
             <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="✍️ Submit a Peer Review" maxWidth="520px">
                 <form id="add-review-form" onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label className="form-label">Your Full Name *</label>
+                        <label className="form-label" htmlFor="review-author">Your Full Name *</label>
                         <input
                             type="text"
+                            id="review-author"
                             className="form-control"
                             placeholder="e.g. Ananya Sen"
                             value={author}
@@ -193,8 +195,8 @@ export default function ReviewsPage() {
 
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Category *</label>
-                            <select className="form-select" value={category} onChange={(e) => setCategory(e.target.value)} required>
+                            <label className="form-label" htmlFor="review-category">Category *</label>
+                            <select id="review-category" className="form-select" value={category} onChange={(e) => setCategory(e.target.value)} required>
                                 <option value="marketplace">🛍️ Marketplace Item</option>
                                 <option value="offers">🏷️ Price Negotiation Offer</option>
                                 <option value="services">🛠️ Student Skill Service</option>
@@ -203,8 +205,8 @@ export default function ReviewsPage() {
                         </div>
 
                         <div className="form-group">
-                            <label className="form-label">Rating *</label>
-                            <select className="form-select" value={rating} onChange={(e) => setRating(Number(e.target.value))} required>
+                            <label className="form-label" htmlFor="review-rating">Rating *</label>
+                            <select id="review-rating" className="form-select" value={rating} onChange={(e) => setRating(Number(e.target.value))} required>
                                 <option value={5}>⭐⭐⭐⭐⭐ (5/5)</option>
                                 <option value={4}>⭐⭐⭐⭐ (4/5)</option>
                                 <option value={3}>⭐⭐⭐ (3/5)</option>
@@ -213,9 +215,10 @@ export default function ReviewsPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Item / Service Name *</label>
+                        <label className="form-label" htmlFor="review-item">Item / Service Name *</label>
                         <input
                             type="text"
+                            id="review-item"
                             className="form-control"
                             placeholder="e.g. Casio Scientific Calculator or Python Tutor"
                             value={item}
@@ -225,8 +228,9 @@ export default function ReviewsPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Your Review Comment *</label>
+                        <label className="form-label" htmlFor="review-comment">Your Review Comment *</label>
                         <textarea
+                            id="review-comment"
                             className="form-control"
                             rows={3}
                             placeholder="Share your experience dealing with this student peer..."
