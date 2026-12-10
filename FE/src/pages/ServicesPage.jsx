@@ -7,6 +7,9 @@ import StarRating from '../components/StarRating';
 import { useApp } from '../context/AppContext';
 import { buildWhatsAppLink, formatCurrency, resolveImagePath } from '../utils/helpers';
 
+const FALLBACK_IMAGE = '/assets/images/campus-fallback.jpg';
+const DEFAULT_PROVIDER_IMAGE = 'assets/images/products/unsplash_36fca5472f42c50ec043af433c5fea1b.jpg';
+
 const SERVICE_CATEGORIES = [
     { value: 'all', label: 'All 7 Categories' },
     { value: 'Birthday & Celebrations', label: '🎂 Birthday & Celebrations' },
@@ -17,6 +20,19 @@ const SERVICE_CATEGORIES = [
     { value: 'Design & Creative', label: '🎨 Design & Creative' },
     { value: 'Hardware / Technical Help', label: '🔧 Hardware / Technical Help' }
 ];
+
+function matchesServiceFilter(provider, activeCat, query) {
+    if (activeCat !== 'all' && provider.category.toLowerCase() !== activeCat.toLowerCase()) {
+        return false;
+    }
+    if (!query) return true;
+    return (
+        provider.name.toLowerCase().includes(query) ||
+        provider.category.toLowerCase().includes(query) ||
+        provider.description.toLowerCase().includes(query) ||
+        Boolean(provider.skills && provider.skills.some((s) => s.toLowerCase().includes(query)))
+    );
+}
 
 export default function ServicesPage() {
     const { serviceProviders, addServiceProvider, showToast } = useApp();
@@ -41,20 +57,7 @@ export default function ServicesPage() {
 
     const filteredProviders = useMemo(() => {
         const query = search.toLowerCase().trim();
-        return serviceProviders.filter((p) => {
-            if (activeCat !== 'all' && p.category.toLowerCase() !== activeCat.toLowerCase()) {
-                return false;
-            }
-            if (query) {
-                const match =
-                    p.name.toLowerCase().includes(query) ||
-                    p.category.toLowerCase().includes(query) ||
-                    p.description.toLowerCase().includes(query) ||
-                    (p.skills && p.skills.some((s) => s.toLowerCase().includes(query)));
-                if (!match) return false;
-            }
-            return true;
-        });
+        return serviceProviders.filter((p) => matchesServiceFilter(p, activeCat, query));
     }, [activeCat, search, serviceProviders]);
 
     const handleSubmit = (e) => {
@@ -75,7 +78,7 @@ export default function ServicesPage() {
             trustScore: 92,
             completedCount: 1,
             phone: phone.trim(),
-            image: 'assets/images/products/unsplash_36fca5472f42c50ec043af433c5fea1b.jpg'
+            image: DEFAULT_PROVIDER_IMAGE
         });
 
         setModalOpen(false);
@@ -156,7 +159,7 @@ export default function ServicesPage() {
                                                 alt={p.name}
                                                 style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                                                 onError={(e) => {
-                                                    e.currentTarget.src = '/assets/images/campus-fallback.jpg';
+                                                    e.currentTarget.src = FALLBACK_IMAGE;
                                                 }}
                                             />
                                             <span className="badge-tag badge-fixed" style={{ top: '10px', left: '10px' }}>
