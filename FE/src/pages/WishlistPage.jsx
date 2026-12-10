@@ -5,6 +5,12 @@ import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 import { formatCurrency, resolveImagePath } from '../utils/helpers';
 
+const FALLBACK_IMAGE = '/assets/images/campus-fallback.jpg';
+
+function getRemainingStock(stock) {
+    return stock !== undefined ? stock : 1;
+}
+
 export default function WishlistPage() {
     const { wishlist, products, toggleWishlist, moveWishlistToCart } = useApp();
 
@@ -29,7 +35,7 @@ export default function WishlistPage() {
                     <div className="grid grid-cols-4" id="wishlist-grid">
                         {wishlistProducts.length === 0 ? (
                             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '4rem 1.5rem' }} className="card">
-                                <div style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>❤️</div>
+                                <div aria-hidden="true" style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>❤️</div>
                                 <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>No saved items yet</h3>
                                 <p style={{ color: 'var(--neutral-text-muted)', marginBottom: '1.5rem' }}>
                                     Save your favorite campus listings to view or buy later.
@@ -47,6 +53,7 @@ export default function WishlistPage() {
                                         </span>
                                         <button
                                             type="button"
+                                            aria-label={`Remove ${p.name} from wishlist`}
                                             className="wishlist-btn-toggle active"
                                             onClick={() => toggleWishlist(p.id)}
                                         >
@@ -57,7 +64,7 @@ export default function WishlistPage() {
                                             alt={p.name}
                                             loading="lazy"
                                             onError={(e) => {
-                                                e.currentTarget.src = '/assets/images/campus-fallback.jpg';
+                                                e.currentTarget.src = FALLBACK_IMAGE;
                                             }}
                                         />
                                     </div>
@@ -71,7 +78,7 @@ export default function WishlistPage() {
                                                     By {p.sellerName}
                                                 </span>
                                                 <span style={{ fontSize: '0.75rem', color: 'var(--accent-dark)', fontWeight: 700 }}>
-                                                    {p.stock !== undefined ? p.stock : 1} Left
+                                                    {getRemainingStock(p.stock)} Left
                                                 </span>
                                             </div>
                                         </div>
