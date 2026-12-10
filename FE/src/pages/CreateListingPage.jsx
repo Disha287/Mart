@@ -4,6 +4,55 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 
+const DEFAULT_SELLER = { id: 'usr_seller_1', name: 'Aman Verma', phone: '9123456789' };
+const DEFAULT_PRODUCT_IMAGE = 'assets/images/products/unsplash_cae5bbb5554ed3a2e0e6e4de8f93a84c.jpg';
+const ORIGINAL_PRICE_MULTIPLIER = 1.3;
+const REDIRECT_DELAY_MS = 1200;
+
+const LISTING_CATEGORIES = [
+    { value: 'Academic', label: '📚 Academic & Books' },
+    { value: 'Electronics', label: '💻 Electronics & Tech' },
+    { value: 'Fashion', label: '👕 Clothing & Fashion' },
+    { value: 'Food', label: '🍔 Food & Snacks' },
+    { value: 'Birthday & Events', label: '🎂 Birthday & Celebrations' },
+    { value: 'Lifestyle', label: '🏠 Lifestyle & Hostel' },
+    { value: 'Design & Creative', label: '🎨 Design & Creative' }
+];
+
+const LISTING_CONDITIONS = [
+    { value: 'New', label: 'Brand New' },
+    { value: 'Like New', label: 'Like New' },
+    { value: 'Good', label: 'Good Condition' },
+    { value: 'Fair', label: 'Fair / Usable' }
+];
+
+function buildListingPayload({ name, category, numPrice, condition, listingType, stock, location, description, imagePreview, activeUser }) {
+    return {
+        id: 'prod_' + Date.now(),
+        name: name.trim(),
+        category,
+        price: numPrice,
+        originalPrice: Math.round(numPrice * ORIGINAL_PRICE_MULTIPLIER),
+        condition,
+        listingType,
+        stock: Number(stock) || 1,
+        currentBid: listingType === 'bidding' ? numPrice : null,
+        sellerId: activeUser.id,
+        sellerName: activeUser.name,
+        sellerPhone: activeUser.phone || DEFAULT_SELLER.phone,
+        sellerRating: activeUser.rating || 4.8,
+        trustScore: activeUser.trustScore || 92,
+        location: location.trim(),
+        description: description.trim(),
+        image: imagePreview || DEFAULT_PRODUCT_IMAGE,
+        rating: 5.0,
+        bids: [],
+        offers: [],
+        dateAdded: new Date().toISOString().split('T')[0],
+        views: 1
+    };
+}
+
 export default function CreateListingPage() {
     const { user, addProduct, showToast } = useApp();
     const navigate = useNavigate();
@@ -36,34 +85,24 @@ export default function CreateListingPage() {
             return;
         }
 
-        const activeUser = user || { id: 'usr_seller_1', name: 'Aman Verma', phone: '9123456789' };
+        const activeUser = user || DEFAULT_SELLER;
 
-        addProduct({
-            id: 'prod_' + Date.now(),
-            name: name.trim(),
-            category,
-            price: numPrice,
-            originalPrice: Math.round(numPrice * 1.3),
-            condition,
-            listingType,
-            stock: Number(stock) || 1,
-            currentBid: listingType === 'bidding' ? numPrice : null,
-            sellerId: activeUser.id,
-            sellerName: activeUser.name,
-            sellerPhone: activeUser.phone || '9123456789',
-            sellerRating: activeUser.rating || 4.8,
-            trustScore: activeUser.trustScore || 92,
-            location: location.trim(),
-            description: description.trim(),
-            image: imagePreview || 'assets/images/products/unsplash_cae5bbb5554ed3a2e0e6e4de8f93a84c.jpg',
-            rating: 5.0,
-            bids: [],
-            offers: [],
-            dateAdded: new Date().toISOString().split('T')[0],
-            views: 1
-        });
+        addProduct(
+            buildListingPayload({
+                name,
+                category,
+                numPrice,
+                condition,
+                listingType,
+                stock,
+                location,
+                description,
+                imagePreview,
+                activeUser
+            })
+        );
 
-        setTimeout(() => navigate('/my-listings'), 1200);
+        setTimeout(() => navigate('/my-listings'), REDIRECT_DELAY_MS);
     };
 
     return (
@@ -133,13 +172,11 @@ export default function CreateListingPage() {
                                         onChange={(e) => setCategory(e.target.value)}
                                         required
                                     >
-                                        <option value="Academic">📚 Academic &amp; Books</option>
-                                        <option value="Electronics">💻 Electronics &amp; Tech</option>
-                                        <option value="Fashion">👕 Clothing &amp; Fashion</option>
-                                        <option value="Food">🍔 Food &amp; Snacks</option>
-                                        <option value="Birthday & Events">🎂 Birthday &amp; Celebrations</option>
-                                        <option value="Lifestyle">🏠 Lifestyle &amp; Hostel</option>
-                                        <option value="Design & Creative">🎨 Design &amp; Creative</option>
+                                        {LISTING_CATEGORIES.map((item) => (
+                                            <option key={item.value} value={item.value}>
+                                                {item.label}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
 
@@ -152,10 +189,11 @@ export default function CreateListingPage() {
                                         onChange={(e) => setCondition(e.target.value)}
                                         required
                                     >
-                                        <option value="New">Brand New</option>
-                                        <option value="Like New">Like New</option>
-                                        <option value="Good">Good Condition</option>
-                                        <option value="Fair">Fair / Usable</option>
+                                        {LISTING_CONDITIONS.map((item) => (
+                                            <option key={item.value} value={item.value}>
+                                                {item.label}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             </div>
