@@ -160,7 +160,7 @@ export default function AssignmentsPage() {
                 <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
                     <div>
                         <h1 style={{ fontSize: '2.2rem', color: 'var(--neutral-white)', marginBottom: '0.35rem' }}>
-                            📚 Academic Assistance &amp; Project Help
+                            <span aria-hidden="true">📚</span> Academic Assistance &amp; Project Help
                         </h1>
                         <p style={{ color: '#EDE9FE' }}>
                             Connect with experienced campus peers for project guidance, debugging &amp; practical file assistance
@@ -173,10 +173,10 @@ export default function AssignmentsPage() {
                             className="btn btn-primary btn-lg"
                             style={{ backgroundColor: 'var(--secondary-blue)' }}
                         >
-                            🌟 Join as a Mentor
+                            <span aria-hidden="true">🌟</span> Join as a Mentor
                         </button>
                         <button type="button" onClick={() => setReqModalOpen(true)} className="btn btn-accent btn-lg">
-                            📝 Post Help Requirement
+                            <span aria-hidden="true">📝</span> Post Help Requirement
                         </button>
                     </div>
                 </div>
@@ -254,16 +254,17 @@ export default function AssignmentsPage() {
                                                 }}
                                             >
                                                 <span style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>
-                                                    Posted by: <strong>👤 {r.studentName}</strong>
+                                                    Posted by: <strong><span aria-hidden="true">👤</span> {r.studentName}</strong>
                                                 </span>
                                                 <a
                                                     href={waUrl}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
+                                                    aria-label={`Offer help to ${r.studentName} on WhatsApp for ${r.title}`}
                                                     className="btn btn-accent btn-sm"
                                                     style={{ backgroundColor: '#25D366', color: 'white' }}
                                                 >
-                                                    💬 Offer Help via WhatsApp
+                                                    <span aria-hidden="true">💬</span> Offer Help via WhatsApp
                                                 </a>
                                             </div>
                                         </div>
@@ -295,7 +296,20 @@ export default function AssignmentsPage() {
 
                                     return (
                                         <div key={p.id} className="card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                                            <div onClick={() => setDetailsMentorId(p.id)} style={{ cursor: 'pointer' }} title="Click to view full profile & reviews">
+                                            <div
+                                                role="button"
+                                                tabIndex={0}
+                                                aria-label={`View profile and reviews for ${p.name}`}
+                                                onClick={() => setDetailsMentorId(p.id)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        setDetailsMentorId(p.id);
+                                                    }
+                                                }}
+                                                style={{ cursor: 'pointer' }}
+                                                title="Click to view full profile & reviews"
+                                            >
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
                                                     <img
                                                         src={resolveImagePath(p.image || DEFAULT_MENTOR_IMAGE)}
@@ -308,7 +322,7 @@ export default function AssignmentsPage() {
                                                     <div>
                                                         <h4 style={{ fontSize: '1.05rem', marginBottom: '2px' }}>{p.name}</h4>
                                                         <span style={{ fontSize: '0.8rem', color: 'var(--secondary-blue)', fontWeight: 600 }}>
-                                                            🎓 {p.experience || 'Campus Academic Mentor'}
+                                                            <span aria-hidden="true">🎓</span> {p.experience || 'Campus Academic Mentor'}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -363,18 +377,20 @@ export default function AssignmentsPage() {
                                                         href={waUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
+                                                        aria-label={`Chat with ${p.name} on WhatsApp`}
                                                         className="btn btn-outline btn-sm"
                                                         style={{ flex: 2, color: '#25D366', borderColor: '#25D366' }}
                                                     >
-                                                        💬 WhatsApp
+                                                        <span aria-hidden="true">💬</span> WhatsApp
                                                     </a>
                                                     <button
                                                         type="button"
+                                                        aria-label={`Rate ${p.name}`}
                                                         onClick={() => setRateTarget(p)}
                                                         className="btn btn-primary btn-sm"
                                                         style={{ flex: 1.5, fontSize: '0.8rem' }}
                                                     >
-                                                        ⭐ Rate
+                                                        <span aria-hidden="true">⭐</span> Rate
                                                     </button>
                                                 </div>
                                             </div>
@@ -390,8 +406,9 @@ export default function AssignmentsPage() {
             <Modal isOpen={reqModalOpen} onClose={() => setReqModalOpen(false)} title="📝 Post Academic / Project Requirement" maxWidth="600px">
                 <form id="post-requirement-form" onSubmit={handleRequirementSubmit}>
                     <div className="form-group">
-                        <label className="form-label">Requirement Title</label>
+                        <label htmlFor="req-title" className="form-label">Requirement Title</label>
                         <input
+                            id="req-title"
                             type="text"
                             className="form-control"
                             placeholder="e.g. Need Guidance for 3rd Year DBMS Mini Project"
@@ -403,8 +420,8 @@ export default function AssignmentsPage() {
 
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Category</label>
-                            <select className="form-select" value={reqCategory} onChange={(e) => setReqCategory(e.target.value)} required>
+                            <label htmlFor="req-category" className="form-label">Category</label>
+                            <select id="req-category" className="form-select" value={reqCategory} onChange={(e) => setReqCategory(e.target.value)} required>
                                 {REQUIREMENT_CATEGORIES.map((cat) => (
                                     <option key={cat.value} value={cat.value}>
                                         {cat.label}
@@ -413,8 +430,9 @@ export default function AssignmentsPage() {
                             </select>
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Required Skills (Comma separated)</label>
+                            <label htmlFor="req-skills" className="form-label">Required Skills (Comma separated)</label>
                             <input
+                                id="req-skills"
                                 type="text"
                                 className="form-control"
                                 placeholder="e.g. SQL, C++, MATLAB"
@@ -426,8 +444,9 @@ export default function AssignmentsPage() {
 
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Budget (₹)</label>
+                            <label htmlFor="req-budget" className="form-label">Budget (₹)</label>
                             <input
+                                id="req-budget"
                                 type="number"
                                 className="form-control"
                                 placeholder="800"
@@ -437,8 +456,9 @@ export default function AssignmentsPage() {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Submission Deadline</label>
+                            <label htmlFor="req-deadline" className="form-label">Submission Deadline</label>
                             <input
+                                id="req-deadline"
                                 type="date"
                                 className="form-control"
                                 value={reqDeadline}
@@ -450,8 +470,9 @@ export default function AssignmentsPage() {
 
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Your Name</label>
+                            <label htmlFor="req-name" className="form-label">Your Name</label>
                             <input
+                                id="req-name"
                                 type="text"
                                 className="form-control"
                                 placeholder="Rahul Sharma"
@@ -461,8 +482,9 @@ export default function AssignmentsPage() {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">WhatsApp Phone Number</label>
+                            <label htmlFor="req-phone" className="form-label">WhatsApp Phone Number</label>
                             <input
+                                id="req-phone"
                                 type="tel"
                                 className="form-control"
                                 placeholder="9876543210"
@@ -474,8 +496,9 @@ export default function AssignmentsPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Requirement Details &amp; Guidance Needed</label>
+                        <label htmlFor="req-desc" className="form-label">Requirement Details &amp; Guidance Needed</label>
                         <textarea
+                            id="req-desc"
                             className="form-control"
                             rows={3}
                             placeholder="Describe the assistance or explanation you need..."
@@ -500,8 +523,9 @@ export default function AssignmentsPage() {
                 <form id="add-mentor-form" onSubmit={handleMentorSubmit}>
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Full Name</label>
+                            <label htmlFor="mentor-name" className="form-label">Full Name</label>
                             <input
+                                id="mentor-name"
                                 type="text"
                                 className="form-control"
                                 placeholder="e.g. Aman Verma"
@@ -511,8 +535,9 @@ export default function AssignmentsPage() {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">WhatsApp Phone Number</label>
+                            <label htmlFor="mentor-phone" className="form-label">WhatsApp Phone Number</label>
                             <input
+                                id="mentor-phone"
                                 type="tel"
                                 className="form-control"
                                 placeholder="9876543210"
@@ -525,8 +550,9 @@ export default function AssignmentsPage() {
 
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Branch / Year / Role</label>
+                            <label htmlFor="mentor-role" className="form-label">Branch / Year / Role</label>
                             <input
+                                id="mentor-role"
                                 type="text"
                                 className="form-control"
                                 placeholder="e.g. 4th Year CSE / TA"
@@ -536,8 +562,9 @@ export default function AssignmentsPage() {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Hourly / Session Fee (₹)</label>
+                            <label htmlFor="mentor-price" className="form-label">Hourly / Session Fee (₹)</label>
                             <input
+                                id="mentor-price"
                                 type="number"
                                 className="form-control"
                                 placeholder="250"
@@ -549,8 +576,9 @@ export default function AssignmentsPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Specialization Skills (Comma separated)</label>
+                        <label htmlFor="mentor-skills" className="form-label">Specialization Skills (Comma separated)</label>
                         <input
+                            id="mentor-skills"
                             type="text"
                             className="form-control"
                             placeholder="e.g. Python, DBMS, React, Circuit Design"
@@ -561,8 +589,9 @@ export default function AssignmentsPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Bio &amp; Teaching Experience</label>
+                        <label htmlFor="mentor-desc" className="form-label">Bio &amp; Teaching Experience</label>
                         <textarea
+                            id="mentor-desc"
                             className="form-control"
                             rows={3}
                             placeholder="Describe your expertise, CGPA, subjects taught, or how you help junior peers..."
@@ -593,8 +622,8 @@ export default function AssignmentsPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Select Star Rating</label>
-                        <select className="form-select" value={rateStars} onChange={(e) => setRateStars(Number(e.target.value))} required>
+                        <label htmlFor="rate-stars" className="form-label">Select Star Rating</label>
+                        <select id="rate-stars" className="form-select" value={rateStars} onChange={(e) => setRateStars(Number(e.target.value))} required>
                             {RATING_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
                                     {opt.label}
@@ -604,8 +633,9 @@ export default function AssignmentsPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Short Review / Feedback (Optional)</label>
+                        <label htmlFor="rate-feedback" className="form-label">Short Review / Feedback (Optional)</label>
                         <textarea
+                            id="rate-feedback"
                             className="form-control"
                             rows={2}
                             placeholder="e.g. Cleared all my SQL join concepts in 30 mins!"
