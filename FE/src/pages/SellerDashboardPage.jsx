@@ -5,6 +5,51 @@ import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 import { calculateTrustScore } from '../utils/helpers';
 
+const SELLER_MANAGEMENT_TOOLS = [
+    {
+        to: '/create-listing',
+        borderColor: 'var(--accent-orange)',
+        icon: '➕',
+        title: 'Create Listing',
+        description: 'Publish fixed-price or auction listings.'
+    },
+    {
+        to: '/my-listings',
+        borderColor: 'var(--secondary-blue)',
+        icon: '📦',
+        title: 'My Listings',
+        description: 'View, edit, or delete existing listings.'
+    },
+    {
+        to: '/auctions',
+        borderColor: '#8B5CF6',
+        icon: '🔨',
+        title: 'Manage Auctions',
+        description: 'Review bids & pick winning buyers.'
+    },
+    {
+        to: '/offers?view=seller',
+        borderColor: 'var(--success-green)',
+        icon: '🏷️',
+        title: 'Review Offers',
+        description: 'Accept or reject price negotiation offers.'
+    },
+    {
+        to: '/profile',
+        borderColor: 'var(--primary-charcoal)',
+        icon: '🛡️',
+        title: 'Trust Score & Profile',
+        description: 'View ratings and account details.'
+    },
+    {
+        to: '/orders',
+        borderColor: 'var(--warning-yellow)',
+        icon: '📊',
+        title: 'Sales History',
+        description: 'Track customer orders & completed handovers.'
+    }
+];
+
 export default function SellerDashboardPage() {
     const { user, products, orders } = useApp();
 
@@ -93,41 +138,18 @@ export default function SellerDashboardPage() {
                     <div style={{ marginBottom: '3rem' }}>
                         <h3 style={{ marginBottom: '1.25rem' }}>Seller Management Tools</h3>
                         <div className="grid grid-cols-3">
-                            <Link to="/create-listing" className="card" style={{ padding: '2rem', textAlign: 'center', borderTop: '4px solid var(--accent-orange)' }}>
-                                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>➕</div>
-                                <h3 style={{ fontSize: '1.2rem' }}>Create Listing</h3>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>Publish fixed-price or auction listings.</p>
-                            </Link>
-
-                            <Link to="/my-listings" className="card" style={{ padding: '2rem', textAlign: 'center', borderTop: '4px solid var(--secondary-blue)' }}>
-                                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📦</div>
-                                <h3 style={{ fontSize: '1.2rem' }}>My Listings</h3>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>View, edit, or delete existing listings.</p>
-                            </Link>
-
-                            <Link to="/auctions" className="card" style={{ padding: '2rem', textAlign: 'center', borderTop: '4px solid #8B5CF6' }}>
-                                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🔨</div>
-                                <h3 style={{ fontSize: '1.2rem' }}>Manage Auctions</h3>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>Review bids &amp; pick winning buyers.</p>
-                            </Link>
-
-                            <Link to="/offers?view=seller" className="card" style={{ padding: '2rem', textAlign: 'center', borderTop: '4px solid var(--success-green)' }}>
-                                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🏷️</div>
-                                <h3 style={{ fontSize: '1.2rem' }}>Review Offers</h3>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>Accept or reject price negotiation offers.</p>
-                            </Link>
-
-                            <Link to="/profile" className="card" style={{ padding: '2rem', textAlign: 'center', borderTop: '4px solid var(--primary-charcoal)' }}>
-                                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🛡️</div>
-                                <h3 style={{ fontSize: '1.2rem' }}>Trust Score &amp; Profile</h3>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>View ratings and account details.</p>
-                            </Link>
-
-                            <Link to="/orders" className="card" style={{ padding: '2rem', textAlign: 'center', borderTop: '4px solid var(--warning-yellow)' }}>
-                                <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📊</div>
-                                <h3 style={{ fontSize: '1.2rem' }}>Sales History</h3>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>Track customer orders &amp; completed handovers.</p>
-                            </Link>
+                            {SELLER_MANAGEMENT_TOOLS.map((tool) => (
+                                <Link
+                                    key={tool.to}
+                                    to={tool.to}
+                                    className="card"
+                                    style={{ padding: '2rem', textAlign: 'center', borderTop: `4px solid ${tool.borderColor}` }}
+                                >
+                                    <div aria-hidden="true" style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>{tool.icon}</div>
+                                    <h3 style={{ fontSize: '1.2rem' }}>{tool.title}</h3>
+                                    <p style={{ fontSize: '0.85rem', color: 'var(--neutral-text-muted)' }}>{tool.description}</p>
+                                </Link>
+                            ))}
                         </div>
                     </div>
                 </div>
