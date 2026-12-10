@@ -111,7 +111,9 @@ export default function CreateListingPage() {
 
             <div style={{ backgroundColor: 'var(--accent-orange)', color: 'var(--neutral-white)', padding: '2rem 0', textAlign: 'center' }}>
                 <div className="container">
-                    <h1 style={{ fontSize: '2rem', color: 'var(--neutral-white)' }}>🏷️ Sell Product / Create Listing</h1>
+                    <h1 style={{ fontSize: '2rem', color: 'var(--neutral-white)' }}>
+                        <span aria-hidden="true">🏷️</span> Sell Product / Create Listing
+                    </h1>
                     <p style={{ color: '#FFF4EC' }}>List your books, gadgets, apparel, or campus items for sale or auction</p>
                 </div>
             </div>
@@ -121,7 +123,7 @@ export default function CreateListingPage() {
                     <div className="card" style={{ padding: '2.5rem', borderTop: '5px solid var(--accent-orange)' }}>
                         <form id="create-listing-form" onSubmit={handleSubmit}>
                             <div className="form-group">
-                                <label className="form-label">Product Name / Title</label>
+                                <label htmlFor="list-name" className="form-label">Product Name / Title</label>
                                 <input
                                     type="text"
                                     id="list-name"
@@ -135,7 +137,7 @@ export default function CreateListingPage() {
 
                             <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                                 <div className="form-group">
-                                    <label className="form-label">Selling Price (₹)</label>
+                                    <label htmlFor="list-price" className="form-label">Selling Price (₹)</label>
                                     <input
                                         type="number"
                                         id="list-price"
@@ -148,7 +150,7 @@ export default function CreateListingPage() {
                                 </div>
 
                                 <div className="form-group">
-                                    <label className="form-label">Listing Type</label>
+                                    <label htmlFor="list-type" className="form-label">Listing Type</label>
                                     <select
                                         id="list-type"
                                         className="form-select"
@@ -164,7 +166,7 @@ export default function CreateListingPage() {
 
                             <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                                 <div className="form-group">
-                                    <label className="form-label">Category</label>
+                                    <label htmlFor="list-category" className="form-label">Category</label>
                                     <select
                                         id="list-category"
                                         className="form-select"
@@ -181,7 +183,7 @@ export default function CreateListingPage() {
                                 </div>
 
                                 <div className="form-group">
-                                    <label className="form-label">Condition</label>
+                                    <label htmlFor="list-condition" className="form-label">Condition</label>
                                     <select
                                         id="list-condition"
                                         className="form-select"
@@ -200,7 +202,7 @@ export default function CreateListingPage() {
 
                             <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                                 <div className="form-group">
-                                    <label className="form-label">Pickup Location</label>
+                                    <label htmlFor="list-location" className="form-label">Pickup Location</label>
                                     <input
                                         type="text"
                                         id="list-location"
@@ -212,7 +214,7 @@ export default function CreateListingPage() {
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label className="form-label">Stock Quantity</label>
+                                    <label htmlFor="list-quantity" className="form-label">Stock Quantity</label>
                                     <input
                                         type="number"
                                         id="list-quantity"
@@ -227,7 +229,7 @@ export default function CreateListingPage() {
                             </div>
 
                             <div className="form-group">
-                                <label className="form-label">Upload Product Image (FileReader Preview Supported)</label>
+                                <label htmlFor="list-image-file" className="form-label">Upload Product Image (FileReader Preview Supported)</label>
                                 <input
                                     type="file"
                                     id="list-image-file"
@@ -246,7 +248,7 @@ export default function CreateListingPage() {
                             </div>
 
                             <div className="form-group">
-                                <label className="form-label">Detailed Product Description</label>
+                                <label htmlFor="list-desc" className="form-label">Detailed Product Description</label>
                                 <textarea
                                     id="list-desc"
                                     className="form-control"
@@ -259,7 +261,7 @@ export default function CreateListingPage() {
                             </div>
 
                             <button type="submit" className="btn btn-accent btn-block btn-lg" style={{ marginTop: '1rem' }}>
-                                🚀 Publish Product Listing
+                                <span aria-hidden="true">🚀</span> Publish Product Listing
                             </button>
                         </form>
                     </div>
