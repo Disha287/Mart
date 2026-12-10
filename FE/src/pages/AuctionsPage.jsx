@@ -28,7 +28,9 @@ export default function AuctionsPage() {
 
             <div style={{ backgroundColor: 'var(--accent-orange)', color: 'var(--neutral-white)', padding: '2rem 0', textAlign: 'center' }}>
                 <div className="container">
-                    <h1 style={{ fontSize: '2rem', color: 'var(--neutral-white)' }}>🔨 Auction Bid Management</h1>
+                    <h1 style={{ fontSize: '2rem', color: 'var(--neutral-white)' }}>
+                        <span aria-hidden="true">🔨</span> Auction Bid Management
+                    </h1>
                     <p style={{ color: '#FFF4EC' }}>Review real-time student bids and select winning buyers</p>
                 </div>
             </div>
@@ -77,7 +79,7 @@ export default function AuctionsPage() {
                                                     }}
                                                 >
                                                     <div>
-                                                        <strong>👤 {b.bidderName}</strong>
+                                                        <strong><span aria-hidden="true">👤</span> {b.bidderName}</strong>
                                                         <span style={{ fontSize: '0.75rem', color: 'var(--neutral-text-muted)', display: 'block' }}>
                                                             {b.date}
                                                         </span>
@@ -88,10 +90,11 @@ export default function AuctionsPage() {
                                                         </span>
                                                         <button
                                                             type="button"
+                                                            aria-label={`Pick ${b.bidderName} as winner for ${p.name}`}
                                                             onClick={() => selectAuctionWinner(p.id, b.bidderId, b.bidderName, b.amount)}
                                                             className="btn btn-accent btn-sm"
                                                         >
-                                                            🏆 Pick Winner
+                                                            <span aria-hidden="true">🏆</span> Pick Winner
                                                         </button>
                                                     </div>
                                                 </div>
