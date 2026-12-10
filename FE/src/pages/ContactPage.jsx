@@ -4,13 +4,42 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 
+const DEFAULT_SUPPORT_TOPIC = 'General Support';
+
+const SUPPORT_TOPICS = [
+    { value: 'General Support', label: 'General Support & Guidance' },
+    { value: 'Price Offer Issue', label: 'Price Offer / Bargaining Help' },
+    { value: 'Listing Verification', label: 'Seller Verification & Listings' },
+    { value: 'Order Dispute', label: 'Order Status / Delivery Handover' },
+    { value: 'Tuck Shop Inquiry', label: 'Tuck Shop & Stationery Request' },
+    { value: 'Report Listing', label: 'Report Inappropriate Listing' }
+];
+
+const HOSTEL_REPRESENTATIVES = [
+    {
+        name: 'Aman Verma',
+        area: 'Boys Hostels Block A, B & C',
+        whatsappUrl: 'https://wa.me/919123456789?text=Hi%20Aman,%20contacting%20you%20via%20CampusMart.'
+    },
+    {
+        name: 'Priya Patel',
+        area: 'Girls Hostels Block 1 & 2',
+        whatsappUrl: 'https://wa.me/919898989898?text=Hi%20Priya,%20contacting%20you%20via%20CampusMart.'
+    },
+    {
+        name: 'Karan Sharma',
+        area: 'Day Scholars & Central Library Hub',
+        whatsappUrl: 'https://wa.me/919876543210?text=Hi%20Karan,%20contacting%20you%20via%20CampusMart.'
+    }
+];
+
 export default function ContactPage() {
     const { showToast } = useApp();
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
-    const [topic, setTopic] = useState('General Support');
+    const [topic, setTopic] = useState(DEFAULT_SUPPORT_TOPIC);
     const [hostel, setHostel] = useState('');
     const [message, setMessage] = useState('');
 
@@ -20,7 +49,7 @@ export default function ContactPage() {
         setName('');
         setEmail('');
         setPhone('');
-        setTopic('General Support');
+        setTopic(DEFAULT_SUPPORT_TOPIC);
         setHostel('');
         setMessage('');
     };
@@ -160,12 +189,11 @@ export default function ContactPage() {
                                     <div className="form-group" style={{ marginBottom: 0 }}>
                                         <label className="form-label">Topic / Department *</label>
                                         <select className="form-select" value={topic} onChange={(e) => setTopic(e.target.value)} required>
-                                            <option value="General Support">General Support &amp; Guidance</option>
-                                            <option value="Price Offer Issue">Price Offer / Bargaining Help</option>
-                                            <option value="Listing Verification">Seller Verification &amp; Listings</option>
-                                            <option value="Order Dispute">Order Status / Delivery Handover</option>
-                                            <option value="Tuck Shop Inquiry">Tuck Shop &amp; Stationery Request</option>
-                                            <option value="Report Listing">Report Inappropriate Listing</option>
+                                            {SUPPORT_TOPICS.map((item) => (
+                                                <option key={item.value} value={item.value}>
+                                                    {item.label}
+                                                </option>
+                                            ))}
                                         </select>
                                     </div>
                                 </div>
@@ -209,35 +237,35 @@ export default function ContactPage() {
                                 </p>
 
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid var(--neutral-border)' }}>
-                                        <div>
-                                            <strong style={{ display: 'block', fontSize: '0.95rem' }}>Aman Verma</strong>
-                                            <span style={{ fontSize: '0.8rem', color: 'var(--neutral-text-muted)' }}>Boys Hostels Block A, B &amp; C</span>
-                                        </div>
-                                        <a href="https://wa.me/919123456789?text=Hi%20Aman,%20contacting%20you%20via%20CampusMart." target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                                            WhatsApp
-                                        </a>
-                                    </div>
-
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid var(--neutral-border)' }}>
-                                        <div>
-                                            <strong style={{ display: 'block', fontSize: '0.95rem' }}>Priya Patel</strong>
-                                            <span style={{ fontSize: '0.8rem', color: 'var(--neutral-text-muted)' }}>Girls Hostels Block 1 &amp; 2</span>
-                                        </div>
-                                        <a href="https://wa.me/919898989898?text=Hi%20Priya,%20contacting%20you%20via%20CampusMart." target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                                            WhatsApp
-                                        </a>
-                                    </div>
-
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <div>
-                                            <strong style={{ display: 'block', fontSize: '0.95rem' }}>Karan Sharma</strong>
-                                            <span style={{ fontSize: '0.8rem', color: 'var(--neutral-text-muted)' }}>Day Scholars &amp; Central Library Hub</span>
-                                        </div>
-                                        <a href="https://wa.me/919876543210?text=Hi%20Karan,%20contacting%20you%20via%20CampusMart." target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                                            WhatsApp
-                                        </a>
-                                    </div>
+                                    {HOSTEL_REPRESENTATIVES.map((rep, idx) => {
+                                        const isLast = idx === HOSTEL_REPRESENTATIVES.length - 1;
+                                        return (
+                                            <div
+                                                key={rep.name}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'space-between',
+                                                    ...(isLast
+                                                        ? {}
+                                                        : { paddingBottom: '0.75rem', borderBottom: '1px solid var(--neutral-border)' })
+                                                }}
+                                            >
+                                                <div>
+                                                    <strong style={{ display: 'block', fontSize: '0.95rem' }}>{rep.name}</strong>
+                                                    <span style={{ fontSize: '0.8rem', color: 'var(--neutral-text-muted)' }}>{rep.area}</span>
+                                                </div>
+                                                <a
+                                                    href={rep.whatsappUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="btn btn-outline btn-sm"
+                                                >
+                                                    WhatsApp
+                                                </a>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
