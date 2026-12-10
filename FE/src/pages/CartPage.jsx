@@ -5,56 +5,61 @@ import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 import { formatCurrency, resolveImagePath } from '../utils/helpers';
 
+const FALLBACK_IMAGE = '/assets/images/campus-fallback.jpg';
+const CHECKOUT_REDIRECT_DELAY_MS = 1200;
+
+function resolveCartItem(item, products) {
+    const isSelected = item.selected !== false;
+    if (item.isTuck) {
+        return {
+            id: item.productId,
+            name: item.name,
+            price: item.price,
+            image: item.image,
+            quantity: item.quantity,
+            sellerName: 'Campus Tuck Shop',
+            selected: isSelected
+        };
+    }
+    const product = products.find((prod) => prod.id === item.productId);
+    if (!product) return null;
+    return {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        quantity: item.quantity,
+        sellerName: product.sellerName,
+        selected: isSelected
+    };
+}
+
+function calculateSelectedTotal(items) {
+    return items
+        .filter((curr) => curr.selected)
+        .reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
+}
+
 export default function CartPage() {
     const { cart, products, toggleCartSelection, updateCartQuantity, removeFromCart, checkoutCart } = useApp();
     const navigate = useNavigate();
 
-    const detailedItems = useMemo(() => {
-        const list = [];
-        cart.forEach((item) => {
-            const isSelected = item.selected !== false;
-            if (item.isTuck) {
-                list.push({
-                    id: item.productId,
-                    name: item.name,
-                    price: item.price,
-                    image: item.image,
-                    quantity: item.quantity,
-                    sellerName: 'Campus Tuck Shop',
-                    selected: isSelected
-                });
-            } else {
-                const p = products.find((prod) => prod.id === item.productId);
-                if (p) {
-                    list.push({
-                        id: p.id,
-                        name: p.name,
-                        price: p.price,
-                        image: p.image,
-                        quantity: item.quantity,
-                        sellerName: p.sellerName,
-                        selected: isSelected
-                    });
-                }
-            }
-        });
-        return list;
-    }, [cart, products]);
+    const detailedItems = useMemo(
+        () => cart.map((item) => resolveCartItem(item, products)).filter(Boolean),
+        [cart, products]
+    );
 
     const grandTotal = useMemo(
-        () =>
-            detailedItems
-                .filter((curr) => curr.selected)
-                .reduce((acc, curr) => acc + curr.price * curr.quantity, 0),
+        () => calculateSelectedTotal(detailedItems),
         [detailedItems]
     );
 
     const handleCheckout = () => {
         const res = checkoutCart();
         if (res.requireLogin) {
-            setTimeout(() => navigate('/login'), 1200);
+            setTimeout(() => navigate('/login'), CHECKOUT_REDIRECT_DELAY_MS);
         } else if (res.ok) {
-            setTimeout(() => navigate('/orders'), 1200);
+            setTimeout(() => navigate('/orders'), CHECKOUT_REDIRECT_DELAY_MS);
         }
     };
 
@@ -121,7 +126,7 @@ export default function CartPage() {
                                                     alt={item.name}
                                                     style={{ width: '70px', height: '70px', objectFit: 'cover', borderRadius: 'var(--radius-md)' }}
                                                     onError={(e) => {
-                                                        e.currentTarget.src = '/assets/images/campus-fallback.jpg';
+                                                        e.currentTarget.src = FALLBACK_IMAGE;
                                                     }}
                                                 />
                                                 <div>
