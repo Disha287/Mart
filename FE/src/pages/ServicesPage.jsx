@@ -115,6 +115,7 @@ export default function ServicesPage() {
                             <button
                                 key={c.value}
                                 type="button"
+                                aria-pressed={activeCat.toLowerCase() === c.value.toLowerCase()}
                                 className={`btn btn-sm cat-pill ${activeCat.toLowerCase() === c.value.toLowerCase() ? 'btn-primary' : 'btn-outline'}`}
                                 onClick={() => setActiveCat(c.value)}
                             >
@@ -127,6 +128,7 @@ export default function ServicesPage() {
                         <input
                             type="text"
                             id="service-search-input"
+                            aria-label="Search campus service providers"
                             className="form-control"
                             placeholder="Search provider name, skill, or service description..."
                             value={search}
@@ -246,9 +248,10 @@ export default function ServicesPage() {
                 <form id="register-provider-form" onSubmit={handleSubmit}>
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Full Name</label>
+                            <label className="form-label" htmlFor="provider-reg-name">Full Name</label>
                             <input
                                 type="text"
+                                id="provider-reg-name"
                                 className="form-control"
                                 placeholder="e.g. Karan Sharma"
                                 value={name}
@@ -257,9 +260,10 @@ export default function ServicesPage() {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">WhatsApp Phone Number</label>
+                            <label className="form-label" htmlFor="provider-reg-phone">WhatsApp Phone Number</label>
                             <input
                                 type="tel"
+                                id="provider-reg-phone"
                                 className="form-control"
                                 placeholder="9876543210"
                                 value={phone}
@@ -270,8 +274,8 @@ export default function ServicesPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Service Category (Choose from exact 7 categories)</label>
-                        <select className="form-select" value={category} onChange={(e) => setCategory(e.target.value)} required>
+                        <label className="form-label" htmlFor="provider-reg-category">Service Category (Choose from exact 7 categories)</label>
+                        <select id="provider-reg-category" className="form-select" value={category} onChange={(e) => setCategory(e.target.value)} required>
                             {SERVICE_CATEGORIES.filter((c) => c.value !== 'all').map((c) => (
                                 <option key={c.value} value={c.value}>
                                     {c.label}
@@ -282,9 +286,10 @@ export default function ServicesPage() {
 
                     <div className="grid grid-cols-2" style={{ gap: '1rem' }}>
                         <div className="form-group">
-                            <label className="form-label">Key Skills (Comma separated)</label>
+                            <label className="form-label" htmlFor="provider-reg-skills">Key Skills (Comma separated)</label>
                             <input
                                 type="text"
+                                id="provider-reg-skills"
                                 className="form-control"
                                 placeholder="e.g. Python, Figma, Circuitry"
                                 value={skills}
@@ -292,9 +297,10 @@ export default function ServicesPage() {
                             />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Starting Price (₹)</label>
+                            <label className="form-label" htmlFor="provider-reg-price">Starting Price (₹)</label>
                             <input
                                 type="number"
+                                id="provider-reg-price"
                                 className="form-control"
                                 placeholder="199"
                                 value={price}
@@ -305,9 +311,10 @@ export default function ServicesPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Experience / Credentials</label>
+                        <label className="form-label" htmlFor="provider-reg-exp">Experience / Credentials</label>
                         <input
                             type="text"
+                            id="provider-reg-exp"
                             className="form-control"
                             placeholder="e.g. 2+ Years College Fest Lead"
                             value={exp}
@@ -316,8 +323,9 @@ export default function ServicesPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Description of Services Offered</label>
+                        <label className="form-label" htmlFor="provider-reg-desc">Description of Services Offered</label>
                         <textarea
+                            id="provider-reg-desc"
                             className="form-control"
                             rows={3}
                             placeholder="Describe how you help campus peers..."
