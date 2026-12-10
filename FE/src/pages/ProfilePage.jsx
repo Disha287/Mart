@@ -3,19 +3,36 @@ import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 
+const DEFAULT_PROFILE = {
+    name: 'Student Name',
+    college: 'Campus Institute of Tech',
+    role: 'buyer',
+    trustScore: 95
+};
+
+function getInitialFields(account) {
+    return {
+        name: account?.name || '',
+        phone: account?.phone || '',
+        college: account?.college || ''
+    };
+}
+
 export default function ProfilePage() {
     const { user, users, updateUserProfile } = useApp();
     const activeUser = user || users[0];
 
-    const [name, setName] = useState(activeUser?.name || '');
-    const [phone, setPhone] = useState(activeUser?.phone || '');
-    const [college, setCollege] = useState(activeUser?.college || '');
+    const initialFields = getInitialFields(activeUser);
+    const [name, setName] = useState(initialFields.name);
+    const [phone, setPhone] = useState(initialFields.phone);
+    const [college, setCollege] = useState(initialFields.college);
 
     useEffect(() => {
         if (activeUser) {
-            setName(activeUser.name || '');
-            setPhone(activeUser.phone || '');
-            setCollege(activeUser.college || '');
+            const fields = getInitialFields(activeUser);
+            setName(fields.name);
+            setPhone(fields.phone);
+            setCollege(fields.college);
         }
     }, [activeUser]);
 
@@ -71,17 +88,17 @@ export default function ProfilePage() {
                             </div>
                             <div>
                                 <h2 style={{ fontSize: '1.5rem' }} id="prof-display-name">
-                                    {activeUser?.name || 'Student Name'}
+                                    {activeUser?.name || DEFAULT_PROFILE.name}
                                 </h2>
                                 <div style={{ color: 'var(--neutral-text-muted)', fontSize: '0.9rem' }} id="prof-display-college">
-                                    {activeUser?.college || 'Campus Institute of Tech'}
+                                    {activeUser?.college || DEFAULT_PROFILE.college}
                                 </div>
                                 <div style={{ marginTop: '0.5rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                                     <span className="badge-tag badge-fixed" id="prof-display-role" style={{ position: 'static' }}>
-                                        {(activeUser?.role || 'buyer').toUpperCase()}
+                                        {(activeUser?.role || DEFAULT_PROFILE.role).toUpperCase()}
                                     </span>
                                     <span className="trust-badge" id="prof-display-trust">
-                                        🛡️ Trust Score: {activeUser?.trustScore || 95}/100
+                                        🛡️ Trust Score: {activeUser?.trustScore || DEFAULT_PROFILE.trustScore}/100
                                     </span>
                                 </div>
                             </div>
