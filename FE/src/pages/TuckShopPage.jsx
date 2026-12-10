@@ -4,6 +4,8 @@ import Navbar from '../components/Navbar';
 import { useApp } from '../context/AppContext';
 import { formatCurrency, resolveImagePath } from '../utils/helpers';
 
+const FALLBACK_IMAGE = '/assets/images/campus-fallback.jpg';
+
 const TUCK_CATEGORIES = [
     { key: 'all', label: 'All Items' },
     { key: 'Notebooks', label: 'Notebooks' },
@@ -13,6 +15,15 @@ const TUCK_CATEGORIES = [
     { key: 'Files', label: 'Lab Files' }
 ];
 
+function matchesTuckItemFilter(item, activeCat, query) {
+    if (activeCat !== 'all' && item.category !== activeCat) return false;
+    if (!query) return true;
+    return (
+        item.name.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query)
+    );
+}
+
 export default function TuckShopPage() {
     const { tuckShop, addToCart } = useApp();
     const [activeCat, setActiveCat] = useState('all');
@@ -20,13 +31,7 @@ export default function TuckShopPage() {
 
     const filteredItems = useMemo(() => {
         const query = search.toLowerCase().trim();
-        return tuckShop.filter((item) => {
-            if (activeCat !== 'all' && item.category !== activeCat) return false;
-            if (query && !item.name.toLowerCase().includes(query) && !item.description.toLowerCase().includes(query)) {
-                return false;
-            }
-            return true;
-        });
+        return tuckShop.filter((item) => matchesTuckItemFilter(item, activeCat, query));
     }, [activeCat, search, tuckShop]);
 
     return (
@@ -147,6 +152,7 @@ export default function TuckShopPage() {
                             <input
                                 type="text"
                                 id="tuck-search"
+                                aria-label="Search tuck shop items"
                                 className="form-control"
                                 placeholder="Search notebooks, pens, lab files..."
                                 value={search}
@@ -159,6 +165,7 @@ export default function TuckShopPage() {
                                 <button
                                     key={c.key}
                                     type="button"
+                                    aria-pressed={activeCat === c.key}
                                     className={`btn btn-sm pill-btn ${activeCat === c.key ? 'btn-primary active' : 'btn-outline'}`}
                                     onClick={() => setActiveCat(c.key)}
                                 >
@@ -187,7 +194,7 @@ export default function TuckShopPage() {
                                             alt={item.name}
                                             loading="lazy"
                                             onError={(e) => {
-                                                e.currentTarget.src = '/assets/images/campus-fallback.jpg';
+                                                e.currentTarget.src = FALLBACK_IMAGE;
                                             }}
                                         />
                                     </div>
